@@ -13,12 +13,18 @@
 #include "LangInfo.h"
 #include "addons/AddonSystemSettings.h"
 #include "addons/Skin.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/XBox360Renderer.h"
+#else
 #include "cores/VideoRenderers/XBoxRenderer.h"
+#endif
 #include "filesystem/File.h"
 #include "guilib/GUIFontManager.h"
 #include "input/KeyboardLayoutManager.h"
 
+#ifndef __XBOX_360__
 #include "karaoke/CdgParser.h"
+#endif
 #include "network/upnp/UPnPSettings.h"
 #include "SeekHandler.h"
 #include "ServiceBroker.h"
@@ -41,9 +47,14 @@
 #include "utils/log.h"
 #include "view/ViewStateSettings.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/XB360TimeZone.h"
+#include "platform/xbox360/XB360VideoConfig.h"
+#else
 #include "platform/xbox/XBAudioConfig.h"
 #include "platform/xbox/XBTimeZone.h"
 #include "platform/xbox/XBVideoConfig.h"
+#endif
 
 #define SETTINGS_XML_FOLDER "special://xbmc/system/settings/"
 
@@ -298,6 +309,7 @@ const char* CSettings::SETTING_HDD_REMOTE_PLAY_SPINDOWN = "harddisk.remoteplaysp
 const char* CSettings::SETTING_HDD_REMOTE_PLAY_SPINDOWN_DURATION = "harddisk.remoteplayspindownminduration";
 const char* CSettings::SETTING_HDD_REMOTE_PLAY_SPINDOWN_DELAY = "harddisk.remoteplayspindowndelay";
 const char* CSettings::SETTING_HDD_SPINDOWN_TIME = "harddisk.spindowntime";
+#ifndef __XBOX_360__
 const char* CSettings::SETTING_KARAOKE_ENABLED = "karaoke.enabled";
 const char* CSettings::SETTING_KARAOKE_CHARSET = "karaoke.charset";
 const char* CSettings::SETTING_KARAOKE_EXPORT = "karaoke.export";
@@ -306,13 +318,16 @@ const char* CSettings::SETTING_KARAOKE_PORT_ONE_VOICEMASK = "karaoke.port0voicem
 const char* CSettings::SETTING_KARAOKE_PORT_TWO_VOICEMASK = "karaoke.port1voicemask";
 const char* CSettings::SETTING_KARAOKE_PORT_THREE_VOICEMASK = "karaoke.port2voicemask";
 const char* CSettings::SETTING_KARAOKE_PORT_FOUR_VOICEMASK = "karaoke.port3voicemask";
+#endif
 const char* CSettings::SETTING_HARDDISK_AAMLEVEL = "harddisk.aamlevel";
 const char* CSettings::SETTING_HARDDISK_APMLEVEL = "harddisk.apmlevel";
+#ifndef __XBOX_360__
 const char* CSettings::SETTING_LCD_BACKLIGHT = "lcd.backlight";
 const char* CSettings::SETTING_LCD_CONTRAST = "lcd.contrast";
 const char* CSettings::SETTING_LCD_MODCHIP = "lcd.modchip";
 const char* CSettings::SETTING_LCD_TYPE = "lcd.type";
 const char* CSettings::SETTING_LCD_DISABLE_ON_PLAYBACK = "lcd.disableonplayback";
+#endif
 const char* CSettings::SETTING_TRAINER_SCAN = "myprograms.trainerscan";
 const char* CSettings::SETTING_NETWORK_ASSIGNMENT = "network.assignment";
 const char* CSettings::SETTING_NETWORK_IPADDRESS = "network.ipaddress";
@@ -321,8 +336,10 @@ const char* CSettings::SETTING_NETWORK_GATEWAY = "network.gateway";
 const char* CSettings::SETTING_NETWORK_DNS = "network.dns";
 const char* CSettings::SETTING_NETWORK_DNS2 = "network.dns2";
 const char* CSettings::SETTING_UPDATER_CHECK = "updater.check";
+#ifndef __XBOX_360__
 const char* CSettings::SETTING_XBOX_LED_COLOUR = "system.ledcolour";
 const char* CSettings::SETTING_XBOX_LED_DISABLE_ON_PLAYBACK = "system.leddisableonplayback";
+#endif
 const char* CSettings::SETTING_XBOX_AUTO_TEMPERATURE = "system.autotemperature";
 const char* CSettings::SETTING_XBOX_FANSPEED_CONTROL = "system.fanspeedcontrol";
 const char* CSettings::SETTING_XBOX_FANSPEED = "system.fanspeed";
@@ -511,7 +528,10 @@ bool CSettings::InitializeDefinitions()
     CLog::Log(LOGFATAL, "Unable to load settings definitions");
     return false;
   }
-#if defined(_XBOX)
+#if defined(__XBOX_360__)
+  if (CFile::Exists(SETTINGS_XML_FOLDER "xbox_360.xml") && !Initialize(SETTINGS_XML_FOLDER "xbox_360.xml"))
+    CLog::Log(LOGFATAL, "Unable to load xbox-specific settings definitions");
+#elif defined(_XBOX)
   if (CFile::Exists(SETTINGS_XML_FOLDER "xbox.xml") && !Initialize(SETTINGS_XML_FOLDER "xbox.xml"))
     CLog::Log(LOGFATAL, "Unable to load xbox-specific settings definitions");
 #endif
@@ -558,6 +578,12 @@ void CSettings::InitializeDefaults()
   // set some default values if necessary
 #if defined(_XBOX)
   CLog::Log(LOGINFO, "Getting hardware information now...");
+#ifdef __XBOX_360__
+  if (g_videoConfig.HasWidescreen())
+    boost::static_pointer_cast<CSettingInt>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_ASPECT))->SetDefault(VIDEO_WIDESCREEN);
+  else
+    boost::static_pointer_cast<CSettingInt>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_ASPECT))->SetDefault(VIDEO_NORMAL);
+#else
   if (boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH))->GetValue() && !g_audioConfig.HasDigitalOutput())
     boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH))->SetDefault(false);
   boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH))->SetDefault(g_audioConfig.GetAC3Enabled());
@@ -569,6 +595,7 @@ void CSettings::InitializeDefaults()
     boost::static_pointer_cast<CSettingInt>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_ASPECT))->SetDefault(VIDEO_WIDESCREEN);
   else
     boost::static_pointer_cast<CSettingInt>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_ASPECT))->SetDefault(VIDEO_NORMAL);
+#endif
   boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_HD480p))->SetDefault(g_videoConfig.Has480p());
   boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_HD720p))->SetDefault(g_videoConfig.Has720p());
   boost::static_pointer_cast<CSettingBool>(GetSettingsManager()->GetSetting(CSettings::SETTING_VIDEOSCREEN_HD1080i))->SetDefault(g_videoConfig.Has1080i());
@@ -585,7 +612,9 @@ void CSettings::InitializeOptionFillers()
   GetSettingsManager()->RegisterSettingOptionsFiller("audiocdactions", MEDIA_DETECT::CAutorun::SettingOptionAudioCdActionsFiller);
 #endif
   GetSettingsManager()->RegisterSettingOptionsFiller("charsets", CCharsetConverter::SettingOptionsCharsetsFiller);
+#ifndef __XBOX_360__
   GetSettingsManager()->RegisterSettingOptionsFiller("fanspeeds", CFanController::SettingOptionsSpeedsFiller);
+#endif
   GetSettingsManager()->RegisterSettingOptionsFiller("fonts", GUIFontManager::SettingOptionsFontsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("languagenames", CLangInfo::SettingOptionsLanguageNamesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("framerateconversions", CDisplaySettings::SettingOptionsFramerateconversionsFiller);
@@ -596,7 +625,11 @@ void CSettings::InitializeOptionFillers()
   GetSettingsManager()->RegisterSettingOptionsFiller("24hourclockformats", CLangInfo::SettingOptions24HourClockFormatsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("speedunits", CLangInfo::SettingOptionsSpeedUnitsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("temperatureunits", CLangInfo::SettingOptionsTemperatureUnitsFiller);
+#ifdef __XBOX_360__
+  GetSettingsManager()->RegisterSettingOptionsFiller("rendermethods", CXBox360Renderer::SettingOptionsRenderMethodsFiller);
+#else
   GetSettingsManager()->RegisterSettingOptionsFiller("rendermethods", CXBoxRenderer::SettingOptionsRenderMethodsFiller);
+#endif
   GetSettingsManager()->RegisterSettingOptionsFiller("resolutions", CDisplaySettings::SettingOptionsResolutionsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("videoseeksteps", CSeekHandler::SettingOptionsSeekStepsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("startupwindows", ADDON::CSkinInfo::SettingOptionsStartupWindowsFiller);
@@ -607,8 +640,14 @@ void CSettings::InitializeOptionFillers()
   GetSettingsManager()->RegisterSettingOptionsFiller("skincolors", ADDON::CSkinInfo::SettingOptionsSkinColorsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("skinfonts", ADDON::CSkinInfo::SettingOptionsSkinFontsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("skinthemes", ADDON::CSkinInfo::SettingOptionsSkinThemesFiller);
+#ifndef __XBOX_360__
   GetSettingsManager()->RegisterSettingOptionsFiller("targettemperatures", CFanController::SettingOptionsTemperaturesFiller);
+#endif
+#ifdef __XBOX_360__
+  GetSettingsManager()->RegisterSettingOptionsFiller("timezones", XB360TimeZone::SettingOptionsTimezonesFiller);
+#else
   GetSettingsManager()->RegisterSettingOptionsFiller("timezones", XBTimeZone::SettingOptionsTimezonesFiller);
+#endif
   GetSettingsManager()->RegisterSettingOptionsFiller(
       "keyboardlayouts", KEYBOARD::CKeyboardLayoutManager::SettingOptionsKeyboardLayoutsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
@@ -619,7 +658,9 @@ void CSettings::InitializeOptionFillers()
       "filecachereadfactors", CServicesSettings::SettingOptionsReadFactorsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller(
       "filecachechunksizes", CServicesSettings::SettingOptionsCacheChunkSizesFiller);
+#ifndef __XBOX_360__
   GetSettingsManager()->RegisterSettingOptionsFiller("voicemasks", CCdgParser::SettingOptionsVoiceMasksFiller);
+#endif
 }
 
 void CSettings::UninitializeOptionFillers()
@@ -689,7 +730,9 @@ void CSettings::InitializeISettingsHandlers()
   GetSettingsManager()->RegisterSettingsHandler(&CRssManager::GetInstance());
   GetSettingsManager()->RegisterSettingsHandler(&g_langInfo);
 #ifdef _XBOX
+#ifndef __XBOX_360__
   GetSettingsManager()->RegisterSettingsHandler(&g_audioConfig);
+#endif
   GetSettingsManager()->RegisterSettingsHandler(&g_videoConfig);
   GetSettingsManager()->RegisterSettingsHandler(&g_timezone);
 #endif
@@ -705,7 +748,9 @@ void CSettings::UninitializeISettingsHandlers()
 #ifdef HAS_UPNP
   GetSettingsManager()->UnregisterSettingsHandler(&CUPnPSettings::GetInstance());
 #endif
+#ifndef __XBOX_360__
   GetSettingsManager()->UnregisterSettingsHandler(&g_audioConfig);
+#endif
   GetSettingsManager()->UnregisterSettingsHandler(&g_videoConfig);
   GetSettingsManager()->UnregisterSettingsHandler(&g_timezone);
   GetSettingsManager()->UnregisterSettingsHandler(&CMediaSourceSettings::GetInstance());
@@ -759,11 +804,13 @@ void CSettings::InitializeISettingCallbacks()
 
   settingSet.clear();
   settingSet.insert(CSettings::SETTING_SUBTITLES_CHARSET);
+#ifndef __XBOX_360__
   settingSet.insert(CSettings::SETTING_KARAOKE_CHARSET);
+#endif
   settingSet.insert(CSettings::SETTING_LOCALE_CHARSET);
   GetSettingsManager()->RegisterCallback(&g_charsetConverter, settingSet);
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   settingSet.clear();
   settingSet.insert(CSettings::SETTING_XBOX_AUTO_TEMPERATURE);
   settingSet.insert(CSettings::SETTING_XBOX_FANSPEED_CONTROL);
@@ -814,7 +861,9 @@ void CSettings::UninitializeISettingCallbacks()
   GetSettingsManager()->UnregisterCallback(&CMediaSettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&CDisplaySettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&g_charsetConverter);
+#ifndef __XBOX_360__
   GetSettingsManager()->UnregisterCallback(CFanController::Instance());
+#endif
   GetSettingsManager()->UnregisterCallback(&g_langInfo);
   GetSettingsManager()->UnregisterCallback(&g_passwordManager);
   GetSettingsManager()->UnregisterCallback(&CRssManager::GetInstance());

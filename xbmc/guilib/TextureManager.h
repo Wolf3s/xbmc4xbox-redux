@@ -21,7 +21,11 @@
 #include <utility>
 #include <vector>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 /************************************************************************/
 /*                                                                      */
@@ -36,12 +40,21 @@ public:
 
   void Reset();
 
-  void Add(boost::shared_ptr<CTexture> texture, int delay);
-  void Set(boost::shared_ptr<CTexture> texture, int width, int height);
+#ifdef __XBOX_360__
+  void Add(boost::shared_ptr<CTextureD3D9> texture, int delay);
+  void Set(boost::shared_ptr<CTextureD3D9> texture, int width, int height);
+#else
+  void Add(boost::shared_ptr<CTextureD3D8> texture, int delay);
+  void Set(boost::shared_ptr<CTextureD3D8> texture, int width, int height);
+#endif
   void Free();
   unsigned int size() const;
 
-  std::vector<boost::shared_ptr<CTexture> > m_textures;
+#ifdef __XBOX_360__
+  std::vector<boost::shared_ptr<CTextureD3D9> > m_textures;
+#else
+  std::vector<boost::shared_ptr<CTextureD3D8> > m_textures;
+#endif
   std::vector<int> m_delays;
   int m_width;
   int m_height;
@@ -66,7 +79,11 @@ public:
   CTextureMap(const std::string& textureName, int width, int height, int loops);
   virtual ~CTextureMap();
 
-  void Add(boost::movelib::unique_ptr<CTexture> texture, int delay);
+#ifdef __XBOX_360__
+  void Add(boost::movelib::unique_ptr<CTextureD3D9> texture, int delay);
+#else
+  void Add(boost::movelib::unique_ptr<CTextureD3D8> texture, int delay);
+#endif
   bool Release();
 
   const std::string& GetName() const;

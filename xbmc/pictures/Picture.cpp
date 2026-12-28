@@ -31,7 +31,11 @@
 #include "utils/log.h"
 #include "utils/URIUtils.h"
 #include "cores/dvdplayer/Codecs/DllSwScale.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "windowing/GraphicContext.h"
 #include "TextureManager.h"
 #include "XBTF.h"
@@ -54,7 +58,11 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char *buffer, int width
   return dll.CreateThumbnailFromSurface((BYTE *)buffer, width, height, stride, thumbFile.c_str());
 }
 
-bool CPicture::CacheTexture(CTexture *texture, uint32_t &dest_width, uint32_t &dest_height, const std::string &dest)
+#ifdef __XBOX_360__
+bool CPicture::CacheTexture(CTextureD3D9 *texture, uint32_t &dest_width, uint32_t &dest_height, const std::string &dest)
+#else
+bool CPicture::CacheTexture(CTextureD3D8 *texture, uint32_t &dest_width, uint32_t &dest_height, const std::string &dest)
+#endif
 {
   return CacheTexture(texture->GetPixels(), texture->GetWidth(), texture->GetHeight(), texture->GetPitch(),
                       texture->GetOrientation(), dest_width, dest_height, dest);
@@ -113,10 +121,14 @@ bool CPicture::CacheTexture(uint8_t *pixels, uint32_t width, uint32_t height, ui
   return false;
 }
 
-boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::string>& files)
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> CPicture::CreateTiledThumb(const std::vector<std::string>& files)
+#else
+boost::movelib::unique_ptr<CTextureD3D8> CPicture::CreateTiledThumb(const std::vector<std::string>& files)
+#endif
 {
   if (!files.size())
-    return boost::movelib::unique_ptr<CTexture>();
+    return boost::movelib::unique_ptr<CTextureD3D8>();
 
   unsigned int num_across =
       static_cast<unsigned int>(std::ceil(std::sqrt(static_cast<float>(files.size()))));
@@ -131,8 +143,13 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
 
   // create a buffer for the resulting thumb
   boost::movelib::unique_ptr<uint32_t[]> buffer = boost::movelib::make_unique<uint32_t[]>(imageRes * imageRes);
+#ifdef __XBOX_360__
   if (!buffer)
-    return boost::movelib::unique_ptr<CTexture>();
+    return boost::movelib::unique_ptr<CTextureD3D9>();
+#else
+  if (!buffer)
+    return boost::movelib::unique_ptr<CTextureD3D8>();
+#endif
   std::string strMimeType("image/jpeg");
   for (unsigned int i = 0; i < files.size(); ++i)
   {
@@ -143,7 +160,11 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2 * tile_gap, height = tile_height - 2 * tile_gap;
-    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, true);
+#ifdef __XBOX_360__
+    boost::movelib::unique_ptr<CTextureD3D9> texture = CTextureD3D9::LoadFromFile(files[i], width, height, true);
+#else
+    boost::movelib::unique_ptr<CTextureD3D8> texture = CTextureD3D8::LoadFromFile(files[i], width, height, true);
+#endif
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);
@@ -175,7 +196,7 @@ boost::movelib::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vecto
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> result = boost::movelib::make_unique<CTexture>();
+  boost::movelib::unique_ptr<CTextureD3D8> result = boost::movelib::make_unique<CTextureD3D8>();
   if (success)
     result->LoadFromFileInMemory(reinterpret_cast<unsigned char*>(buffer.get()), imageRes * imageRes,
                            strMimeType, imageRes, imageRes);
@@ -206,7 +227,11 @@ bool CPicture::CreateTiledThumb(const std::vector<std::string> &files, const std
     int y = i / num_across;
     // load in the image
     unsigned int width = tile_width - 2*tile_gap, height = tile_height - 2*tile_gap;
-    boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(files[i], width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#ifdef __XBOX_360__
+    boost::movelib::unique_ptr<CTextureD3D9> texture = CTextureD3D9::LoadFromFile(files[i], width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#else
+    boost::movelib::unique_ptr<CTextureD3D8> texture = CTextureD3D8::LoadFromFile(files[i], width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#endif
     if (texture && texture->GetWidth() && texture->GetHeight())
     {
       GetScale(texture->GetWidth(), texture->GetHeight(), width, height);

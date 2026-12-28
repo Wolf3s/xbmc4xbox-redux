@@ -23,7 +23,11 @@
 #include "emu_kernel32.h"
 #include "emu_dummy.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/storage/IoSupport.h"
+#else
 #include "platform/xbox/storage/IoSupport.h"
+#endif
 
 #include <process.h>
 #include <vector>

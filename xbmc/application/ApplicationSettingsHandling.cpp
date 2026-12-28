@@ -9,7 +9,9 @@
 #include "ApplicationSettingsHandling.h"
 
 #include "ServiceBroker.h"
+#ifndef __XBOX_360__
 #include "XBAudioConfig.h"
+#endif
 #include "addons/AddonManager.h"
 #include "addons/addoninfo/AddonType.h"
 #include "addons/gui/GUIDialogAddonSettings.h"
@@ -18,7 +20,11 @@
 #include "application/ApplicationPowerHandling.h"
 #include "application/ApplicationSkinHandling.h"
 #include "application/ApplicationVolumeHandling.h"
+#ifdef __XBOX_360__
+#include "application/ApplicationXbox360.h"
+#else
 #include "application/ApplicationXbox.h"
+#endif
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "messaging/ApplicationMessenger.h"
@@ -46,6 +52,7 @@ void CApplicationSettingsHandling::RegisterSettings()
   settingsMgr->RegisterSettingsHandler(this);
 
   std::set<std::string> temp;
+#ifndef __XBOX_360__
   temp.insert(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH);
   temp.insert(CSettings::SETTING_AUDIOOUTPUT_AACPASSTHROUGH);
   temp.insert(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH);
@@ -59,12 +66,15 @@ void CApplicationSettingsHandling::RegisterSettings()
   temp.insert(CSettings::SETTING_KARAOKE_PORT_TWO_VOICEMASK);
   temp.insert(CSettings::SETTING_KARAOKE_PORT_THREE_VOICEMASK);
   temp.insert(CSettings::SETTING_KARAOKE_PORT_FOUR_VOICEMASK);
+#endif
   temp.insert(CSettings::SETTING_HARDDISK_AAMLEVEL);
   temp.insert(CSettings::SETTING_HARDDISK_APMLEVEL);
+#ifndef __XBOX_360__
   temp.insert(CSettings::SETTING_LCD_BACKLIGHT);
   temp.insert(CSettings::SETTING_LCD_CONTRAST);
   temp.insert(CSettings::SETTING_LCD_MODCHIP);
   temp.insert(CSettings::SETTING_LCD_TYPE);
+#endif
   temp.insert(CSettings::SETTING_TRAINER_SCAN);
   temp.insert(CSettings::SETTING_NETWORK_ASSIGNMENT);
   temp.insert(CSettings::SETTING_NETWORK_IPADDRESS);
@@ -73,7 +83,9 @@ void CApplicationSettingsHandling::RegisterSettings()
   temp.insert(CSettings::SETTING_NETWORK_DNS);
   temp.insert(CSettings::SETTING_NETWORK_DNS2);
   temp.insert(CSettings::SETTING_UPDATER_CHECK);
+#ifndef __XBOX_360__
   temp.insert(CSettings::SETTING_XBOX_LED_COLOUR);
+#endif
   temp.insert(CSettings::SETTING_LOOKANDFEEL_SKIN);
   temp.insert(CSettings::SETTING_LOOKANDFEEL_SKINSETTINGS);
   temp.insert(CSettings::SETTING_LOOKANDFEEL_FONT);
@@ -143,10 +155,17 @@ void CApplicationSettingsHandling::OnSettingChanged(const boost::shared_ptr<cons
   if (appVolume->OnSettingChanged(*setting))
     return;
 
+#ifdef __XBOX_360__
+  const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+  if (appXbox360->OnSettingChanged(*setting))
+    return;
+#else
   const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
   if (appXbox->OnSettingChanged(*setting))
     return;
+#endif
 
+#ifndef __XBOX_360__
   const std::string& settingId = setting->GetId();
 
   if (settingId == CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH)
@@ -174,6 +193,7 @@ void CApplicationSettingsHandling::OnSettingChanged(const boost::shared_ptr<cons
   {
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_RESTART);
   }
+#endif
 }
 
 void CApplicationSettingsHandling::OnSettingAction(const boost::shared_ptr<const CSetting>& setting)
@@ -186,9 +206,15 @@ void CApplicationSettingsHandling::OnSettingAction(const boost::shared_ptr<const
   if (appPower->OnSettingAction(*setting))
     return;
 
+#ifdef __XBOX_360__
+  const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+  if (appXbox360->OnSettingAction(*setting))
+    return;
+#else
   const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
   if (appXbox->OnSettingAction(*setting))
     return;
+#endif
 
   const std::string& settingId = setting->GetId();
   if (settingId == CSettings::SETTING_LOOKANDFEEL_SKINSETTINGS)
@@ -219,10 +245,15 @@ bool CApplicationSettingsHandling::Load(const TiXmlNode* settings)
   const boost::shared_ptr<CApplicationVolumeHandling> appVolume = components.GetComponent<CApplicationVolumeHandling>();
   if (!appVolume->Load(settings))
     return false;
-
+#ifdef __XBOX_360__
+  const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+  if (!appXbox360->Load(settings))
+    return false;
+#else
   const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
   if (!appXbox->Load(settings))
     return false;
+#endif
 
   return true;
 }
@@ -234,9 +265,15 @@ bool CApplicationSettingsHandling::Save(TiXmlNode* settings) const
   if (!appVolume->Save(settings))
     return false;
 
+#ifdef __XBOX_360__
+  const boost::shared_ptr<const CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+  if (!appXbox360->Save(settings))
+    return false;
+#else
   const boost::shared_ptr<const CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
   if (!appXbox->Save(settings))
     return false;
+#endif
 
   return true;
 }

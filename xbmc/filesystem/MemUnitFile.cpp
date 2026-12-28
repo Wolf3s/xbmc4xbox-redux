@@ -22,9 +22,15 @@
 #include "URL.h"
 #include "utils/StringUtils.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/filesystem/MemoryUnitManager.h"
+#include "platform/xbox360/filesystem/IDevice.h"
+#include "platform/xbox360/filesystem/IFileSystem.h"
+#else
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
 #include "platform/xbox/filesystem/IDevice.h"
 #include "platform/xbox/filesystem/IFileSystem.h"
+#endif
 
 #include <sys/stat.h>
 

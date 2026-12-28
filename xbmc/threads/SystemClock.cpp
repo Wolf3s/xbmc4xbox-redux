@@ -41,8 +41,10 @@ namespace XbmcThreads
     static bool start_time_set = false;
 #if defined(TARGET_DARWIN)
     now_time = CVGetCurrentHostTime() *  1000 / CVGetHostClockFrequency();
-#elif defined(TARGET_WINDOWS) || defined(_XBOX)
+#elif defined(TARGET_WINDOWS) || defined(_XBOX) && !defined(__XBOX_360__)
     now_time = (uint64_t)timeGetTime();
+#elif defined(__XBOX_360__)
+	now_time = GetTickCount();
 #else
     struct timespec ts = {};
     clock_gettime(CLOCK_MONOTONIC, &ts);

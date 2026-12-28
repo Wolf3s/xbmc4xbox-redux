@@ -14,7 +14,11 @@
 #include "TextureCache.h"
 #include "URL.h"
 #include "filesystem/DirectoryCache.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/URIUtils.h"
@@ -49,13 +53,22 @@ void SetupRarOptions(CFileItem& item, const std::string& path)
 }
 } // namespace
 
-boost::movelib::unique_ptr<CTexture> VIDEO::CVideoGeneratedImageFileLoader::Load(
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> VIDEO::CVideoGeneratedImageFileLoader::Load(
     const std::string& specialType, const std::string& filePath, unsigned int, unsigned int) const
+#else
+boost::movelib::unique_ptr<CTextureD3D8> VIDEO::CVideoGeneratedImageFileLoader::Load(
+    const std::string& specialType, const std::string& filePath, unsigned int, unsigned int) const
+#endif
 {
   if (!CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
           CSettings::SETTING_MYVIDEOS_EXTRACTTHUMB))
   {
-    return boost::movelib::unique_ptr<CTexture>();
+#ifdef __XBOX_360__
+    return boost::movelib::unique_ptr<CTextureD3D9>();
+#else
+    return boost::movelib::unique_ptr<CTextureD3D8>();
+#endif
   }
 
   CFileItem item(filePath, false);
@@ -65,9 +78,17 @@ boost::movelib::unique_ptr<CTexture> VIDEO::CVideoGeneratedImageFileLoader::Load
 
   CTextureDetails details;
   details.file = CTextureCache::GetCacheFile(item.GetPath()) + ".jpg";
+#ifdef __XBOX_360__
   if (CDVDFileInfo::ExtractThumb(item.GetPath(), details, NULL, -1))
   {
-    return CTexture::LoadFromFile(details.file);
+    return CTextureD3D9::LoadFromFile(details.file);
   }
-  return boost::movelib::unique_ptr<CTexture>();
+  return boost::movelib::unique_ptr<CTextureD3D9>();
+#else
+  if (CDVDFileInfo::ExtractThumb(item.GetPath(), details, NULL, -1))
+  {
+    return CTextureD3D8::LoadFromFile(details.file);
+  }
+  return boost::movelib::unique_ptr<CTextureD3D8>();
+#endif
 }

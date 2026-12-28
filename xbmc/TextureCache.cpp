@@ -14,7 +14,11 @@
 #include "commons/ilog.h"
 #include "filesystem/File.h"
 #include "filesystem/IFileTypes.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "profiles/ProfileManager.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Crc32.h"
@@ -143,9 +147,15 @@ bool CTextureCache::StartCacheImage(const std::string& image)
   return false;
 }
 
+#ifdef __XBOX_360__
 std::string CTextureCache::CacheImage(const std::string& image,
-                                      boost::movelib::unique_ptr<CTexture>* texture /*= nullptr*/,
+                                      boost::movelib::unique_ptr<CTextureD3D9>* texture /*= nullptr*/,
                                       CTextureDetails* details /*= nullptr*/)
+#else
+std::string CTextureCache::CacheImage(const std::string& image,
+                                      boost::movelib::unique_ptr<CTextureD3D8>* texture /*= nullptr*/,
+                                      CTextureDetails* details /*= nullptr*/)
+#endif
 {
   std::string url = CTextureUtils::UnwrapImageURL(image);
   if (url.empty())
@@ -183,8 +193,13 @@ std::string CTextureCache::CacheImage(const std::string& image,
   std::string cachedpath = GetCachedImage(url, *details, true);
   if (!cachedpath.empty())
   {
+#ifdef __XBOX_360__
     if (texture)
-      *texture = CTexture::LoadFromFile(cachedpath, 0, 0);
+      *texture = CTextureD3D9::LoadFromFile(cachedpath, 0, 0);
+#else
+    if (texture)
+      *texture = CTextureD3D8::LoadFromFile(cachedpath, 0, 0);
+#endif
   }
   else
   {

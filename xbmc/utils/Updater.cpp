@@ -18,7 +18,11 @@
 #include "messaging/ApplicationMessenger.h"
 #include "utils/log.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/custom_launch_params.h"
+#else
 #include "platform/xbox/custom_launch_params.h"
+#endif
 
 #define VERSION_STRING SVN_APP_VERSION_SHORT"-"SVN_REV
 

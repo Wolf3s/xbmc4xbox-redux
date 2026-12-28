@@ -18,7 +18,7 @@
  *
  */
  
-#ifdef __ppc__
+#if defined(__ppc__) && !defined(__XBOX_360__)
 #pragma GCC optimization_level 0
 #endif
 
@@ -274,6 +274,6 @@ void* lf_queue_dequeue(lf_queue* pQueue)
   return pVal;
 }
 
-#ifdef __ppc__
+#if defined(__ppc__) && !defined(__XBOX_360__)
 #pragma GCC optimization_level reset
 #endif

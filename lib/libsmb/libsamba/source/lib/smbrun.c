@@ -57,7 +57,6 @@ outfd (or discard it if outfd is NULL).
 
 int smbrun(const char *cmd, int *outfd)
 {
-	OutputDebugString("smbrun is not supported\n");
 #ifndef _XBOX
 	pid_t pid;
 	uid_t uid = current_user.ut.uid;
@@ -179,7 +178,10 @@ int smbrun(const char *cmd, int *outfd)
 	
 	/* not reached */
 	exit(82);
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("smbrun is not supported\n");
+	#pragma message (__FUNCTION__ "is not supported")	
+#endif
 	return 1;
 }
 
@@ -192,7 +194,6 @@ sends the provided secret to the child stdin.
 
 int smbrunsecret(const char *cmd, const char *secret)
 {
-	OutputDebugString("smbrunsecret is not supported\n");
 #ifndef _XBOX
 
 	pid_t pid;
@@ -311,6 +312,9 @@ int smbrunsecret(const char *cmd, const char *secret)
 	
 	/* not reached */
 	exit(82);
+#else
+	OutputDebugString("smbrunsecret is not supported\n");	
+	#pragma message (__FUNCTION__ "is not supported")	
 #endif
 	return 1;
 }

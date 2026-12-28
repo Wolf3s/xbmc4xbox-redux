@@ -33,7 +33,11 @@ template<typename F>
 class CLambdaJob : public CJob
 {
 public:
+#ifdef __XBOX_360__
+  CLambdaJob(F&& f) : m_f(boost::forward<F>(f)) {}
+#else
   CLambdaJob(const F& f) : m_f(boost::forward<F>(f)) {}
+#endif
   virtual bool DoWork()
   {
     m_f();

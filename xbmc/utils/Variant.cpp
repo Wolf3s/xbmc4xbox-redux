@@ -8,7 +8,11 @@
 
 #include "Variant.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h" // nullptr, strtoll
+#else
 #include "platform/xbox/PlatformDefs.h" // nullptr, strtoll
+#endif
 
 #include <stdlib.h>
 #include <string.h>

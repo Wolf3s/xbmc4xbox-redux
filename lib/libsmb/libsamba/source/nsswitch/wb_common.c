@@ -173,7 +173,6 @@ static int make_safe_fd(int fd)
 
 static int winbind_named_pipe_sock(const char *dir)
 {
-	OutputDebugString("Todo: winbind_named_pipe_sock\n");
 #ifndef _XBOX
 	struct sockaddr_un sunaddr;
 	struct stat st;
@@ -286,7 +285,10 @@ static int winbind_named_pipe_sock(const char *dir)
   error_out:
 
 	close(fd);
-#endif // _XBOX
+#else // _XBOX
+	OutputDebugString("Todo: winbind_named_pipe_sock\n");
+    #pragma message ("Todo: " __FUNCTION__)	
+#endif
 	return -1;
 }
 

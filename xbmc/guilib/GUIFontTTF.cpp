@@ -11,7 +11,12 @@
 
 #include "GUIFontManager.h"
 #include "ServiceBroker.h"
-#include "Texture.h"
+#ifdef __XBOX_360__
+#include "TextureD3D9.h"
+#include "GUITextureD3D9.h"
+#else
+#include "TextureD3D8.h"
+#endif
 #include "URL.h"
 #include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
@@ -37,10 +42,18 @@
 #define USE_RELEASE_LIBS
 
 // our free type library (debug)
+#ifdef __XBOX_360__
+#if defined(_DEBUG) && !defined(USE_RELEASE_LIBS)
+  #pragma comment (lib,"lib/freetype/libs/xbox360/freetype2410_D.lib")
+#else
+  #pragma comment (lib,"lib/freetype/libs/xbox360/freetype2410.lib")
+#endif
+#else
 #if defined(_DEBUG) && !defined(USE_RELEASE_LIBS)
   #pragma comment (lib,"lib/freetype/libs/freetype2410_D.lib")
 #else
   #pragma comment (lib,"lib/freetype/libs/freetype2410.lib")
+#endif
 #endif
 
 namespace
@@ -168,6 +181,46 @@ private:
   FT_Library m_library;
 };
 
+// Vertex shader
+const char* g_strVertexShader =
+    " float4x4 matWVP : register(c0);              "
+    "                                              "
+    " struct VS_IN                                 "
+    " {                                            "
+    "     float4 ObjPos   : POSITION;              "
+    "     float2 TexCoord : TEXCOORD;              "
+    " };                                           "
+    "                                              "
+    " struct VS_OUT                                "
+    " {                                            "
+    "     float4 ProjPos  : POSITION;              "
+    "     float2 TexCoord : TEXCOORD;              "
+    " };                                           "
+    "                                              "
+    " VS_OUT main( VS_IN In )                      "
+    " {                                            "
+    "     VS_OUT Out;                              "
+    "     Out.ProjPos = mul( matWVP, In.ObjPos );  "
+    "     Out.TexCoord = In.TexCoord;              "
+    "     return Out;                              "
+    " }                                            ";
+
+// Pixel shader
+const char* g_strPixelShader =
+    " struct PS_IN                                 "
+    " {                                            "
+    "     float2 TexCoord : TEXCOORD;              "
+    " };                                           "
+    "                                              "
+    " float4 InputColor : register(c10);           "
+	" sampler2D InputTexture : register(S0);       "
+    "                                              "
+    " float4 main(float2 uv : TEXCOORD) : COLOR    "
+    " {                                            "
+    "    float4 originalColor = tex2D( InputTexture, uv.xy);"
+    "    return float4(InputColor[0], InputColor[1], InputColor[2], originalColor.a * InputColor[3]);"
+    " }                                            ";
+
 XBMC_GLOBAL_REF(CFreeTypeLibrary, g_freeTypeLibrary); // our freetype library
 #define g_freeTypeLibrary XBMC_GLOBAL_USE(CFreeTypeLibrary)
 
@@ -230,6 +283,44 @@ void CGUIFontTTF::ClearCharacterCache()
 
 void CGUIFontTTF::Clear()
 {
+#ifdef __XBOX_360__
+  if (m_texture)
+  {
+	CServiceBroker::GetWinSystem()->GetGfxContext().lock();
+	m_texture->Release();
+	CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
+  }
+
+  m_texture = NULL;
+	
+  if (m_pVertexDecl)
+  {
+	CServiceBroker::GetWinSystem()->GetGfxContext().lock();
+	m_pVertexDecl->Release();
+	CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
+  }
+
+  m_pVertexDecl = NULL;
+
+  if (m_pVertexShader)
+  {
+	CServiceBroker::GetWinSystem()->GetGfxContext().lock();
+	m_pVertexShader->Release();
+	CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
+  }
+
+  m_pVertexShader = NULL;
+
+  if (m_pPixelShader)
+  {
+	CServiceBroker::GetWinSystem()->GetGfxContext().lock();	
+	m_pPixelShader->Release();
+	CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
+  }
+
+  m_pPixelShader = NULL;
+
+#endif
   SAFE_RELEASE(m_texture);
   memset(m_charquick, 0, sizeof(m_charquick));
   m_posX = 0;
@@ -247,6 +338,9 @@ void CGUIFontTTF::Clear()
 bool CGUIFontTTF::Load(
     const std::string& strFilename, float height, float aspect, float lineSpacing, bool border)
 {
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+#endif
   // we now know that this object is unique - only the GUIFont objects are non-unique, so no need
   // for reference tracking these fonts
   m_face = g_freeTypeLibrary.GetFont(strFilename, height, aspect);
@@ -316,14 +410,106 @@ bool CGUIFontTTF::Load(
   m_posX = m_textureWidth;
   m_posY = -static_cast<int>(GetTextureLineHeight());
 
+#ifdef __XBOX_360__
+	//-------------------------------------------------------------------------------------------------
+
+	// Compile vertex shader
+	ID3DXBuffer* pVertexShaderCode;
+   
+	D3DXCompileShader( g_strVertexShader,
+                                    ( UINT )strlen( g_strVertexShader ),
+                                    NULL,
+                                    NULL,
+                                    "main",
+                                    "vs_2_0",
+                                    0,
+                                    &pVertexShaderCode,
+                                    NULL,
+                                    NULL );
+
+	// Compile pixel shader
+	ID3DXBuffer* pPixelShaderCode;
+
+	D3DXCompileShader( g_strPixelShader,
+                            ( UINT )strlen( g_strPixelShader ),
+                            NULL,
+                            NULL,
+                            "main",
+                            "ps_2_0",
+                            0,
+                            &pPixelShaderCode,
+                            NULL,
+                            NULL );
+
+    // Define the vertex elements and
+    // Create a vertex declaration from the element descriptions
+    static const D3DVERTEXELEMENT9 VertexElements[3] =
+    {
+        { 0,  0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+        { 0, 12, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+        D3DDECL_END()
+    };
+
+    // Create GPU objects (requires D3D thread ownership)
+    CServiceBroker::GetWinSystem()->GetGfxContext().lock();
+
+    m_pD3DDevice->CreateVertexShader( ( DWORD* )pVertexShaderCode->GetBufferPointer(),
+                                      &m_pVertexShader );
+
+	m_pD3DDevice->CreatePixelShader( ( DWORD* )pPixelShaderCode->GetBufferPointer(),
+                                     &m_pPixelShader );
+
+    m_pD3DDevice->CreateVertexDeclaration( VertexElements, &m_pVertexDecl );
+
+    CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
+
+	SAFE_RELEASE(pVertexShaderCode);
+
+	SAFE_RELEASE(pPixelShaderCode);
+
+#endif
+
   return true;
 }
 
 void CGUIFontTTF::Begin()
 {
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  if( !m_pD3DDevice || !m_pVertexShader || !m_pPixelShader)
+  {
+	CLog::Log(LOGERROR, "Direct3D rendering objects missing!");
+	return;
+  }
+
+  // Pass matrix into the vertex shader
+  // Note: TLock is held for the entire frame by DoRender()
+  m_pD3DDevice->SetVertexShaderConstantF(0, CServiceBroker::GetWinSystem()->GetGfxContext().GetFinalMatrix(), 4);
+
+  if (m_nestedBeginCount == 0)
+  {
+	// Just have to blit from our texture.
+	m_pD3DDevice->SetTexture( 0, m_texture );
+
+	// Render states and stage 0 sampler states are set once per frame
+	// in CGraphicContext::ApplyStateBlock()
+
+	// Set vertex format and shaders once for the entire text batch
+	m_pD3DDevice->SetVertexDeclaration( m_pVertexDecl );
+	m_pD3DDevice->SetVertexShader( m_pVertexShader );
+	m_pD3DDevice->SetPixelShader( m_pPixelShader );
+
+	// Font shaders override texture shaders - invalidate texture state cache
+	CGUITextureD3D9::ResetStateCache();
+
+	m_lastColor = 0; // Force color update on first character
+	m_batchVertexCount = 0;
+  }
+#else
   if (m_nestedBeginCount == 0 && m_texture && FirstBegin())
   {
   }
+#endif
   // Keep track of the nested begin/end calls.
   m_nestedBeginCount++;
 }
@@ -338,6 +524,18 @@ void CGUIFontTTF::End()
 
   LastEnd();
 }
+
+#ifdef __XBOX_360__
+void CGUIFontTTF::FlushBatch()
+{
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  if (m_batchVertexCount > 0)
+  {
+	m_pD3DDevice->DrawPrimitiveUP(D3DPT_TRIANGLELIST, m_batchVertexCount / 3, m_vertexBatch, sizeof(CUSTOMVERTEX));
+	m_batchVertexCount = 0;
+  }
+}
+#endif
 
 void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
                                    float x,
@@ -827,10 +1025,17 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
           return false;
         }
 
+#ifdef __XBOX_360__
+        LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+        LPDIRECT3DTEXTURE9 newTexture;
+		if (D3D_OK != D3DXCreateTexture(m_pD3DDevice, m_textureWidth, newHeight, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &newTexture))
+#else
         LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
         LPDIRECT3DTEXTURE8 newTexture;
-        if (D3D_OK != D3DXCreateTexture(m_pD3DDevice, m_textureWidth, newHeight, 1, 0, D3DFMT_LIN_A8, D3DPOOL_MANAGED, &newTexture))
-        {
+
+		if (D3D_OK != D3DXCreateTexture(m_pD3DDevice, m_textureWidth, newHeight, 1, 0, D3DFMT_LIN_A8, D3DPOOL_MANAGED, &newTexture))
+#endif
+		{
           FT_Done_Glyph(glyph);
           CLog::Log(LOGDEBUG, "Failed to allocate new texture of height %u", newHeight);
           return false;
@@ -849,11 +1054,19 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
 
         if (m_texture)
         { // copy across from our current one using gpu
+#ifdef __XBOX_360__
+          LPDIRECT3DSURFACE9 pTarget, pSource;
+#else
           LPDIRECT3DSURFACE8 pTarget, pSource;
-          newTexture->GetSurfaceLevel(0, &pTarget);
+#endif
+		  newTexture->GetSurfaceLevel(0, &pTarget);
           m_texture->GetSurfaceLevel(0, &pSource);
 
+#ifdef __XBOX_360__
+		  D3DXLoadSurfaceFromSurface( pTarget, NULL, NULL, pSource, NULL, NULL, D3DX_FILTER_NONE,	0);
+#else
           m_pD3DDevice->CopyRects(pSource, NULL, 0, pTarget, NULL);
+#endif
 
           SAFE_RELEASE(pTarget);
           SAFE_RELEASE(pSource);
@@ -984,7 +1197,49 @@ void CGUIFontTTF::RenderCharacter(CGraphicContext& context,
 
   m_numCharactersRendered++;
 
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  // Tex coords converted to 0..1 range
+  float tl = texture.x1 / m_textureWidth;
+  float tr = texture.x2 / m_textureWidth;
+  float tt = texture.y1 / m_textureHeight;
+  float tb = texture.y2 / m_textureHeight;
+
+  CUSTOMVERTEX Vertices[] =
+  {
+    { x[0], y[0], z[0], tl, tt },
+    { x[1], y[1], z[1], tr, tt },
+    { x[2], y[2], z[2], tr, tb },
+    { x[3], y[3], z[3], tl, tb }
+  };
+
+  // Flush batch on color change (draw pending verts with old color, then update)
+  if (color != m_lastColor)
+  {
+	FlushBatch();
+
+#pragma warning(push)
+#pragma warning (disable:4244) // Not an issue here
+	float fInputColor[4] = { ((color >> 16) & 0xFF) / 255.0, ((color >> 8) & 0xFF) / 255.0, ((color) & 0xFF) / 255.0, (color >> 24 & 0xFF) / 255.0};
+#pragma warning(pop)
+	m_pD3DDevice->SetPixelShaderConstantF(10, fInputColor, 4);
+	m_lastColor = color;
+  }
+
+  // Flush batch if full
+  if (m_batchVertexCount + 6 > MAX_BATCH_VERTICES)
+	FlushBatch();
+
+  // Append two triangles (v0,v1,v2 and v0,v2,v3) to the batch
+  m_vertexBatch[m_batchVertexCount++] = Vertices[0];
+  m_vertexBatch[m_batchVertexCount++] = Vertices[1];
+  m_vertexBatch[m_batchVertexCount++] = Vertices[2];
+  m_vertexBatch[m_batchVertexCount++] = Vertices[0];
+  m_vertexBatch[m_batchVertexCount++] = Vertices[2];
+  m_vertexBatch[m_batchVertexCount++] = Vertices[3];
+#else
   LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+
   if (m_numCharactersRendered >= MAX_GLYPHS_PER_TEXT_LINE)
   { // we're pushing the (undocumented) limits of xbox here
     m_pD3DDevice->End();
@@ -1001,6 +1256,8 @@ void CGUIFontTTF::RenderCharacter(CGraphicContext& context,
   m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[2], y[2], z[2], 1);
   m_pD3DDevice->SetVertexData2f(D3DVSDE_TEXCOORD0, texture.x1, texture.y2);
   m_pD3DDevice->SetVertexData4f(D3DVSDE_VERTEX, x[3], y[3], z[3], 1);
+#endif
+
 }
 
 // Oblique code - original taken from freetype2 (ftsynth.c)
@@ -1074,15 +1331,25 @@ bool CGUIFontTTF::CopyCharToTexture(
   FT_Bitmap bitmap = bitGlyph->bitmap;
 
   // render this onto our normal texture using gpu
+#ifdef __XBOX_360__
+  LPDIRECT3DSURFACE9 target;
+#else
   LPDIRECT3DSURFACE8 target;
+#endif
   bool result = m_texture->GetSurfaceLevel(0, &target) != D3D_OK;
 
   RECT sourcerect = {0, 0, bitmap.width, bitmap.rows};
   RECT targetrect = {x1, y1, x2, y2};
 
+#ifdef __XBOX_360__
+  result &= D3DXLoadSurfaceFromMemory(target, NULL, &targetrect,
+                                      bitmap.buffer, D3DFMT_LIN_A8, bitmap.pitch, NULL, &sourcerect,
+                                      false, 0, 0, D3DX_FILTER_NONE, 0x00000000) != D3D_OK;
+#else
   result &= D3DXLoadSurfaceFromMemory(target, NULL, &targetrect,
                                       bitmap.buffer, D3DFMT_LIN_A8, bitmap.pitch, NULL, &sourcerect,
                                       D3DX_FILTER_NONE, 0x00000000) != D3D_OK;
+#endif
 
   SAFE_RELEASE(target);
   return result;
@@ -1090,11 +1357,30 @@ bool CGUIFontTTF::CopyCharToTexture(
 
 bool CGUIFontTTF::FirstBegin()
 {
+#ifndef __XBOX_360__
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+#else
   LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+#endif
 
   // just have to blit from our texture.
   m_pD3DDevice->SetTexture(0, m_texture);
 
+#ifdef __XBOX_360__
+  m_pD3DDevice->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+  m_pD3DDevice->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+  m_pD3DDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+  m_pD3DDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+  m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1); // only use diffuse
+  m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+  m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+
+  // no other texture stages needed
+  m_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+#else
   m_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP);
   m_pD3DDevice->SetTextureStageState(0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP);
   m_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
@@ -1107,6 +1393,7 @@ bool CGUIFontTTF::FirstBegin()
 
   // no other texture stages needed
   m_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+#endif
 
   m_pD3DDevice->SetRenderState(D3DRS_ZENABLE, FALSE);
   m_pD3DDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
@@ -1124,6 +1411,9 @@ bool CGUIFontTTF::FirstBegin()
   m_pD3DDevice->Begin(D3DPT_QUADLIST);
 
   return true;
+#else
+  return false;
+#endif
 }
 
 void CGUIFontTTF::LastEnd()
@@ -1131,11 +1421,17 @@ void CGUIFontTTF::LastEnd()
   if (!m_texture)
     return;
 
+#ifndef __XBOX_360__
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+#else
   LPDIRECT3DDEVICE8 m_pD3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+#endif
 
   m_pD3DDevice->End();
   m_pD3DDevice->SetScreenSpaceOffset(0, 0);
   m_pD3DDevice->SetTexture(0, NULL);
   m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
   m_numCharactersRendered = 0;
+#endif
 }

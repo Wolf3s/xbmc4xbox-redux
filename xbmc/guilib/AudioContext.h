@@ -26,8 +26,12 @@ public:
   {
     NONE = 0,
     DEFAULT_DEVICE,
+#ifdef __XBOX_360__
+	XAUDIO2_DEVICE,
+#else
     DIRECTSOUND_DEVICE,
     AC97_DEVICE
+#endif
   };
 
   CAudioContext();
@@ -35,22 +39,35 @@ public:
 
   int GetActiveDevice() { return m_iDevice; }
   bool SetActiveDevice(const AUDIO_DEVICE& iDevice);
-
+#ifdef __XBOX_360__
+  IXAudio2 *GetXaudio2Device() { return m_pXAudio2; }
+#else
   LPDIRECTSOUND8 GetDirectSoundDevice() { return m_pDirectSoundDevice; }
   LPAC97MEDIAOBJECT GetAc97Device() { return m_pAC97Device; }
+#endif
 
+#ifndef __XBOX_360__
   void SetupSpeakerConfig(int iChannels, bool& bAudioOnAllSpeakers, bool bIsMusic = true);
+#endif
 
   bool IsAC3EncoderActive() const;
+#ifndef __XBOX_360__
   bool IsPassthroughActive() const { return m_iDevice == AC97_DEVICE; }
+#endif
 
+#ifndef __XBOX_360__
   bool GetMixBin(DSMIXBINVOLUMEPAIR* dsmbvp, int* MixBinCount, DWORD* dwChannelMask, int Type, int Channels);
+#endif
 
 protected:
   void RemoveActiveDevice();
-
+#ifdef __XBOX_360__
+  IXAudio2* m_pXAudio2;
+  IXAudio2MasteringVoice* m_pMasteringVoice;	
+#else
   LPDIRECTSOUND8 m_pDirectSoundDevice;
   LPAC97MEDIAOBJECT m_pAC97Device;
+#endif
 
   AUDIO_DEVICE m_iDevice;
   bool m_bAC3EncoderActive;

@@ -13,7 +13,11 @@
 #include "ServiceBroker.h"
 #include "TextureCache.h"
 #include "filesystem/Directory.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -25,10 +29,17 @@ bool CPictureFolderImageFileLoader::CanLoad(const std::string& specialType) cons
   return specialType == "picturefolder";
 }
 
-boost::movelib::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(const std::string& specialType,
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> CPictureFolderImageFileLoader::Load(const std::string& specialType,
                                                               const std::string& filePath,
                                                               unsigned int preferredWidth,
                                                               unsigned int preferredHeight) const
+#else
+boost::movelib::unique_ptr<CTextureD3D8> CPictureFolderImageFileLoader::Load(const std::string& specialType,
+                                                              const std::string& filePath,
+                                                              unsigned int preferredWidth,
+                                                              unsigned int preferredHeight) const
+#endif
 {
   CFileItemList imagesInFolder;
   CDirectory::GetDirectory(filePath, imagesInFolder,
@@ -47,7 +58,11 @@ boost::movelib::unique_ptr<CTexture> CPictureFolderImageFileLoader::Load(const s
   }
   if (imagesInFolder.IsEmpty())
   {
-    return boost::movelib::unique_ptr<CTexture>();
+#ifdef __XBOX_360__
+    return boost::movelib::unique_ptr<CTextureD3D9>();
+#else
+    return boost::movelib::unique_ptr<CTextureD3D8>();
+#endif
   }
 
   imagesInFolder.Randomize();

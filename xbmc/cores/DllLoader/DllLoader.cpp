@@ -32,7 +32,10 @@ extern "C" FILE *fopen_utf8(const char *_Filename, const char *_Mode);
 #define fopen_utf8 fopen
 #endif
 
-#ifdef _XBOX
+#ifdef __XBOX_360__
+#include "platform/xbox360/Undocumented.h"
+#include "XbDm.h"
+#elif defined(_XBOX)
 #include "platform/xbox/Undocumented.h"
 #include "XbDm.h"
 #else

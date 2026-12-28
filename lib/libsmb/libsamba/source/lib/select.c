@@ -61,6 +61,7 @@ int sys_select(int maxfd, fd_set *readfds, fd_set *writefds, fd_set *errorfds, s
 	if (initialised != sys_getpid()) {
 #ifdef _XBOX
 		OutputDebugString("SMB -> Todo: sys_select\n");
+		#pragma message ("SMB -> Todo: " __FUNCTION__)
 #elif //_XBOX
 		pipe(select_pipe);
 
@@ -90,7 +91,9 @@ int sys_select(int maxfd, fd_set *readfds, fd_set *writefds, fd_set *errorfds, s
 		readfds2 = &readfds_buf;
 		FD_ZERO(readfds2);
 	}
+#ifndef __XBOX_360__
 	FD_SET(select_pipe[0], readfds2);
+#endif
 
 	errno = 0;
 	ret = select(maxfd,readfds2,writefds,errorfds,tval);

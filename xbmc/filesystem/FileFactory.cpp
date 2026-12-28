@@ -23,7 +23,9 @@
 #ifdef HAS_UPNP
 #include "UPnPFile.h"
 #endif
+#ifndef __XBOX_360__
 #include "MemUnitFile.h"
+#endif
 #include "MusicDatabaseFile.h"
 #include "VideoDatabaseFile.h"
 #include "PluginFile.h"
@@ -88,8 +90,10 @@ IFile* CFileFactory::CreateLoader(const CURL& url)
 #ifdef HAS_UPNP
   else if (url.IsProtocol("upnp")) return new CUPnPFile();
 #endif
+#ifndef __XBOX_360__ // TODO.
   else if (url.IsProtocol("soundtrack")) return new CSndtrkFile();
   else if (url.IsProtocol("mem")) return new CMemUnitFile();
+#endif
 
   CLog::Log(LOGWARNING, "%s - unsupported protocol(%s) in %s", __FUNCTION__, url.GetProtocol().c_str(),
             url.GetRedacted().c_str());

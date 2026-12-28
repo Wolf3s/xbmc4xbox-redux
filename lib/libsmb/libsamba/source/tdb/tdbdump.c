@@ -42,7 +42,6 @@
 
 static void print_data(TDB_DATA d)
 {
-	OutputDebugString("Todo: print_data\n");
 #ifndef _XBOX
 	unsigned char *p = (unsigned char *)d.dptr;;
 	int len = d.dsize;
@@ -54,7 +53,10 @@ static void print_data(TDB_DATA d)
 		}
 		p++;
 	}
-#endif // _XBOX
+#else // _XBOX
+	OutputDebugString("Todo: print_data\n");
+    #pragma message ("Todo: " __FUNCTION__)
+#endif
 }
 
 static int traverse_fn(TDB_CONTEXT *tdb, TDB_DATA key, TDB_DATA dbuf, void *state)

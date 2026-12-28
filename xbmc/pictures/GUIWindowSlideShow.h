@@ -92,7 +92,11 @@ public:
                    const std::string &strExtensions="");
   void StartSlideShow(bool screensaver=false);
   bool InSlideShow() const;
-  void OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTexture> pTexture, bool bFullSize);
+#ifdef __XBOX_360__
+  void OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTextureD3D9> pTexture, bool bFullSize);
+#else
+  void OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTextureD3D8> pTexture, bool bFullSize);
+#endif
   int NumSlides() const;
   int CurrentSlide() const;
   void Shuffle();

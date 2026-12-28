@@ -16,7 +16,11 @@
 #include <string>
 #include <vector>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 /*!
  \ingroup textures
@@ -63,7 +67,11 @@ public:
    \param url location of the image
    \return a hash string for this image
    */
-  bool CacheTexture(boost::movelib::unique_ptr<CTexture>* texture = NULL);
+#ifdef __XBOX_360__
+  bool CacheTexture(boost::movelib::unique_ptr<CTextureD3D9>* texture = NULL);
+#else
+  bool CacheTexture(boost::movelib::unique_ptr<CTextureD3D8>* texture = NULL);
+#endif
 
   std::string m_url;
   std::string m_oldHash;
@@ -94,14 +102,21 @@ private:
    \param width the desired maximum width.
    \param height the desired maximum height.
    \param additional_info extra info for loading, such as whether to flip horizontally.
-   \return a pointer to a CTexture object, NULL if failed.
+   \return a pointer to a CTextureAPI object, NULL if failed.
    */
-  static boost::movelib::unique_ptr<CTexture> LoadImage(const std::string& image,
+#ifdef __XBOX_360__
+  static boost::movelib::unique_ptr<CTextureD3D9> LoadImage(const std::string& image,
                                              unsigned int width,
                                              unsigned int height,
                                              const std::string& additional_info,
                                              bool requirePixels = false);
-
+#else
+  static boost::movelib::unique_ptr<CTextureD3D8> LoadImage(const std::string& image,
+                                             unsigned int width,
+                                             unsigned int height,
+                                             const std::string& additional_info,
+                                             bool requirePixels = false);
+#endif
   std::string    m_cachePath;
 };
 

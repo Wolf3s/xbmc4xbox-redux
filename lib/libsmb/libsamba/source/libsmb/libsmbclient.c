@@ -6180,8 +6180,10 @@ smbc_init_context(SMBCCTX *context)
                 
                 load_case_tables();
 
+#ifndef __XBOX_360__
                 setup_logging("libsmbclient", True);
-                if (context->internal->_debug_stderr) {
+#endif
+				if (context->internal->_debug_stderr) {
                         dbf = x_stderr;
                         x_setbuf(x_stderr, NULL);
                 }
@@ -6189,10 +6191,13 @@ smbc_init_context(SMBCCTX *context)
                 /* Here we would open the smb.conf file if needed ... */
                 
                 in_client = True; /* FIXME, make a param */
-#ifdef _XBOX
+#ifdef __XBOX_360__
+				home = "GAME:";
+				slprintf(conf, sizeof(conf), "%s\\smb.conf", home);
+#elif defined(_XBOX)
 				home = "Q:";
 				slprintf(conf, sizeof(conf), "%s\\smb.conf", home);
-#elif //_XBOX
+#else //_XBOX
                 home = getenv("HOME");
 #endif //_XBOX
 		if (home) {

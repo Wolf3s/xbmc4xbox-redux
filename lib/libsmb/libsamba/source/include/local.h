@@ -137,7 +137,11 @@
 /* do you want to dump core (carefully!) when an internal error is
    encountered? Samba will be careful to make the core file only
    accessible to root */
+#ifdef __XBOX_360__
+#define DUMP_CORE 0
+#else
 #define DUMP_CORE 1
+#endif
 
 /* shall we support browse requests via a FIFO to nmbd? */
 #define ENABLE_FIFO 1

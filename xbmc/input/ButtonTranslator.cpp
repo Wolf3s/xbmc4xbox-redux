@@ -819,8 +819,10 @@ int CButtonTranslator::TranslateGamepadString(const char *szButton)
   else if (strButton == "b") buttonCode = KEY_BUTTON_B;
   else if (strButton == "x") buttonCode = KEY_BUTTON_X;
   else if (strButton == "y") buttonCode = KEY_BUTTON_Y;
+#ifndef __XBOX_360__
   else if (strButton == "white") buttonCode = KEY_BUTTON_WHITE;
   else if (strButton == "black") buttonCode = KEY_BUTTON_BLACK;
+#endif
   else if (strButton == "start") buttonCode = KEY_BUTTON_START;
   else if (strButton == "back") buttonCode = KEY_BUTTON_BACK;
   else if (strButton == "leftthumbbutton") buttonCode = KEY_BUTTON_LEFT_THUMB_BUTTON;

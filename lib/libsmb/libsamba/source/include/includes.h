@@ -44,9 +44,15 @@
 #include <io.h>
 #include <fcntl.h>
 
+#ifdef __XBOX_360__
+#include "xb360_defines.h"
+#include "xb360_socketutil.h"
+#include "xb360_util.h"
+#else
 #include "xb_defines.h"
 #include "xb_socketutil.h"
 #include "xb_util.h"
+#endif
 #include "dirent.h"
 
 #undef ERROR_INVALID_PARAMETER
@@ -250,8 +256,7 @@
 #include <glob.h>
 #endif
 
-#ifdef _XBOX
-#elif
+#ifndef _XBOX
 #include <pwd.h>
 #endif
 
@@ -261,9 +266,7 @@
 #include <varargs.h>
 #endif
 
-#ifdef _XBOX
-
-#elif
+#ifndef _XBOX
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <netdb.h>
@@ -277,8 +280,7 @@
 #endif
 #endif
 
-#ifdef _XBOX
-#elif
+#ifndef _XBOX
 #include <sys/file.h>
 #endif
 

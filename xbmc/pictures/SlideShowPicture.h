@@ -23,13 +23,21 @@
 #include "guilib/DirtyRegion.h"
 #include "utils/ColorUtils.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h" // uint32_t
+#else
 #include "platform/xbox/PlatformDefs.h" // uint32_t
+#endif
 
 #include <string>
 
 #include <boost/move/unique_ptr.hpp>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 class CSlideShowPic
 {
@@ -47,8 +55,13 @@ public:
   CSlideShowPic();
   ~CSlideShowPic();
 
-  void SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
-  void UpdateTexture(boost::movelib::unique_ptr<CTexture> pTexture);
+#ifdef __XBOX_360__
+  void SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D9> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
+  void UpdateTexture(boost::movelib::unique_ptr<CTextureD3D9> pTexture);
+#else
+  void SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D8> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
+  void UpdateTexture(boost::movelib::unique_ptr<CTextureD3D8> pTexture);
+#endif
 
   bool IsLoaded() const { return m_bIsLoaded;};
   void UnLoad() {m_bIsLoaded = false;};
@@ -88,10 +101,19 @@ public:
   bool m_bCanMoveHorizontally;
   bool m_bCanMoveVertically;
 private:
-  void SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
+#ifdef __XBOX_360__
+  void SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D9> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
+#else
+  void SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D8> pTexture, DISPLAY_EFFECT dispEffect = EFFECT_RANDOM, TRANSISTION_EFFECT transEffect = FADEIN_FADEOUT);
+#endif
   void UpdateVertices(float cur_x[4], float cur_y[4], const float new_x[4], const float new_y[4], CDirtyRegionList &dirtyregions);
-  void Render(float *x, float *y, CTexture* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode = D3DFILL_SOLID );
-  boost::movelib::unique_ptr<CTexture> m_pImage;
+#ifdef __XBOX_360__
+  void Render(float *x, float *y, CTextureD3D9* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode = D3DFILL_SOLID );
+  boost::movelib::unique_ptr<CTextureD3D9> m_pImage;
+#else
+  void Render(float *x, float *y, CTextureD3D8* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode = D3DFILL_SOLID );
+  boost::movelib::unique_ptr<CTextureD3D8> m_pImage;
+#endif
 
   int m_iOriginalWidth;
   int m_iOriginalHeight;

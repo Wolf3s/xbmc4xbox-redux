@@ -42,7 +42,6 @@ static void gotalarm_sig(void)
 
 BOOL do_file_lock(int fd, int waitsecs, int type)
 {
-	OutputDebugString("Todo: do_file_lock\n");
 #ifndef _XBOX
 	SMB_STRUCT_FLOCK lock;
 	int             ret;
@@ -70,7 +69,10 @@ BOOL do_file_lock(int fd, int waitsecs, int type)
 	}
 
 	return (ret == 0);
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("Todo: do_file_lock\n");
+    #pragma message ("Todo: " __FUNCTION__)
+#endif
 	return True;
 }
 

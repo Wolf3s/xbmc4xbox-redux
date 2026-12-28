@@ -25,8 +25,42 @@
 #define KEY_BUTTON_B                        257
 #define KEY_BUTTON_X                        258
 #define KEY_BUTTON_Y                        259
+#ifdef __XBOX_360__
+
+#define KEY_BUTTON_LEFT_TRIGGER             260
+#define KEY_BUTTON_RIGHT_TRIGGER            261
+
+#define KEY_BUTTON_LEFT_THUMB_STICK         262
+#define KEY_BUTTON_RIGHT_THUMB_STICK        263
+
+#define KEY_BUTTON_RIGHT_THUMB_STICK_UP     264 // right thumb stick directions
+#define KEY_BUTTON_RIGHT_THUMB_STICK_DOWN   265 // for defining different actions per direction
+#define KEY_BUTTON_RIGHT_THUMB_STICK_LEFT   266
+#define KEY_BUTTON_RIGHT_THUMB_STICK_RIGHT  267
+
+// Digital - don't change order
+#define KEY_BUTTON_DPAD_UP                  268
+#define KEY_BUTTON_DPAD_DOWN                269
+#define KEY_BUTTON_DPAD_LEFT                270
+#define KEY_BUTTON_DPAD_RIGHT               271
+
+#define KEY_BUTTON_START                    272
+#define KEY_BUTTON_BACK                     273
+
+#define KEY_BUTTON_LEFT_THUMB_BUTTON        274
+#define KEY_BUTTON_RIGHT_THUMB_BUTTON       275
+
+#define KEY_BUTTON_LEFT_ANALOG_TRIGGER      276
+#define KEY_BUTTON_RIGHT_ANALOG_TRIGGER     277
+
+#define KEY_BUTTON_LEFT_THUMB_STICK_UP      278 // left thumb stick directions
+#define KEY_BUTTON_LEFT_THUMB_STICK_DOWN    279 // for defining different actions per direction
+#define KEY_BUTTON_LEFT_THUMB_STICK_LEFT    280
+#define KEY_BUTTON_LEFT_THUMB_STICK_RIGHT   281
+#else
 #define KEY_BUTTON_BLACK                    260
 #define KEY_BUTTON_WHITE                    261
+
 #define KEY_BUTTON_LEFT_TRIGGER             262
 #define KEY_BUTTON_RIGHT_TRIGGER            263
 
@@ -57,6 +91,7 @@
 #define KEY_BUTTON_LEFT_THUMB_STICK_DOWN    281 // for defining different actions per direction
 #define KEY_BUTTON_LEFT_THUMB_STICK_LEFT    282
 #define KEY_BUTTON_LEFT_THUMB_STICK_RIGHT   283
+#endif
 
 #define KEY_VMOUSE          0xEFFF
 

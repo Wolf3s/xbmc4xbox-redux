@@ -24,7 +24,9 @@
 #include "InfoLoader.h"
 #include "settings/ISubSettings.h"
 
+#ifndef __XBOX_360__
 #include "platform/xbox/XKEEPROM.h"
+#endif
 
 #include <string>
 
@@ -149,7 +151,7 @@ public:
   bool CreateEEPROMBackup();
   void WriteTXTInfoFile();
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   static std::string SmartXXModCHIP();
   static std::string GetAVPackInfo();
   static std::string GetMPlayerVersion();
@@ -176,7 +178,7 @@ public:
   int GetTotalUptime() const { return m_iSystemTimeTotalUp; }
   void SetTotalUptime(int uptime) { m_iSystemTimeTotalUp = uptime; }
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   bool m_bRequestDone;
   bool m_bSmartSupported;
   bool m_bSmartEnabled;

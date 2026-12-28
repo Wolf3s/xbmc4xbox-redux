@@ -22,7 +22,11 @@
 #include "FileItem.h"
 #include "URL.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/storage/IoSupport.h"
+#else
 #include "platform/xbox/storage/IoSupport.h"
+#endif
 
 SOUNDTRACK datastorage; //created a vector of the XSOUNDTRACK_DATA class to keep track of each album
 

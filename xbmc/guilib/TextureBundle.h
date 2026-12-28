@@ -30,7 +30,11 @@
 #include "gui3d.h"
 
 class CAutoTexBuffer;
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 class CTextureBundle
 {
@@ -40,6 +44,17 @@ class CTextureBundle
     uint32_t UnpackedSize;
     uint32_t PackedSize;
   };
+
+#ifdef __XBOX_360__
+	// XPR header
+   struct XPR_HEADER
+   {
+	 DWORD dwMagic;
+	 DWORD dwTotalSize;
+	 DWORD dwHeaderSize;
+   };
+
+#endif
 
   HANDLE m_hFile;
   FILETIME m_TimeStamp;
@@ -66,8 +81,14 @@ public:
   bool PreloadFile(const std::string& Filename);
   static std::string Normalize(const std::string &name);
 
-  bool LoadTexture(const std::string& Filename, CTexture** ppTexture, int &width, int &height);
+#ifdef __XBOX_360__
+  bool LoadTexture(const std::string& Filename, CTextureD3D9** ppTexture, int &width, int &height);
 
-  int LoadAnim(const std::string& Filename, CTexture*** ppTextures, int &width, int &height, int& nLoops, int** ppDelays);
+  int LoadAnim(const std::string& Filename, CTextureD3D9*** ppTextures, int &width, int &height, int& nLoops, int** ppDelays);
+#else
+  bool LoadTexture(const std::string& Filename, CTextureD3D8** ppTexture, int &width, int &height);
+
+  int LoadAnim(const std::string& Filename, CTextureD3D8*** ppTextures, int &width, int &height, int& nLoops, int** ppDelays);
+#endif
 };
 

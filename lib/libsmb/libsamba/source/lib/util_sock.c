@@ -204,6 +204,10 @@ static void print_socket_options(int s)
 	/* reported on samba-technical  --jerry */
 	if ( DEBUGLEVEL >= 5 ) {
 	for (; p->name != NULL; p++) {
+#ifdef __XBOX_360__ // TODO XODI: Test this on OG xbox aswell
+		if (p->option == SO_KEEPALIVE || p->option == SO_BROADCAST)
+			continue;
+#endif
 		if (getsockopt(s, p->level, p->option, (void *)&value, &vlen) == -1) {
 			DEBUG(5,("Could not test socket option %s.\n", p->name));
 		} else {
@@ -787,7 +791,9 @@ int open_socket_in( int type, int port, int dlevel, uint32 socket_addr, BOOL reb
 {
 	struct sockaddr_in sock;
 	int res;
-
+#ifdef __XBOX_360__
+  	int bBroadcast = 1;
+#endif
 	memset( (char *)&sock, '\0', sizeof(sock) );
 
 #ifdef HAVE_SOCK_SIN_LEN
@@ -817,6 +823,20 @@ int open_socket_in( int type, int port, int dlevel, uint32 socket_addr, BOOL reb
 				dbgtext( "with error = %s\n", strerror(errno) );
 			}
 		}
+#if defined __XBOX_360__
+
+  	if(setsockopt(res, SOL_SOCKET, 0x5802, (PCSTR)&bBroadcast, sizeof(BOOL) ) != 0 )//PATCHED!
+	{
+//		DebugMsg("Debug","Failed to set debug recieve socket to 5802, error");
+		return -1;
+	}
+
+	if(setsockopt(res, SOL_SOCKET, 0x5801, (PCSTR)&bBroadcast, sizeof(BOOL) ) != 0 )//PATCHED!
+	{
+//		DebugMsg("Debug","Failed to set debug recieve socket to 5801, error");
+		return -1;
+	}
+#endif
 #ifdef SO_REUSEPORT
 		if( setsockopt(res,SOL_SOCKET,SO_REUSEPORT,(char *)&val,sizeof(val)) == -1 ) {
 			if( DEBUGLVL( dlevel ) ) {
@@ -855,6 +875,10 @@ int open_socket_out(int type, struct in_addr *addr, int port ,int timeout)
 	int res,ret;
 	int connect_loop = 10;
 	int increment = 10;
+#ifdef __XBOX_360__
+	int bBroadcast = 1;
+	int lasterror;
+#endif
 
 	/* create a socket to write to */
 	res = socket(PF_INET, type, 0);
@@ -875,6 +899,20 @@ int open_socket_out(int type, struct in_addr *addr, int port ,int timeout)
 	/* set it non-blocking */
 	set_blocking(res,False);
 
+#ifdef __XBOX_360__
+	if(setsockopt(res, SOL_SOCKET, 0x5802, (PCSTR)&bBroadcast, sizeof(BOOL) ) != 0 )//PATCHED!
+	{
+		OutputDebugString("Failed to set debug recieve socket to 5802, error");
+		return -1;
+	}
+
+	if(setsockopt(res, SOL_SOCKET, 0x5801, (PCSTR)&bBroadcast, sizeof(BOOL) ) != 0 )//PATCHED!
+	{
+		OutputDebugString("Failed to set debug recieve socket to 5801, error");
+		return -1;
+	}
+#endif
+
 	DEBUG(3,("Connecting to %s at port %d\n",inet_ntoa(*addr),port));
   
 	/* and connect it to the destination */
@@ -883,6 +921,9 @@ int open_socket_out(int type, struct in_addr *addr, int port ,int timeout)
 	ret = connect(res,(struct sockaddr *)&sock_out,sizeof(sock_out));
 
 #ifdef _XBOX
+#ifdef __XBOX_360__
+	lasterror = WSAGetLastError();
+#endif
 	if (ret < 0) errno = socketerrno(1);
 #endif
 

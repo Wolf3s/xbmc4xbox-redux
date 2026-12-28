@@ -28,6 +28,25 @@ long cas(volatile long *pAddr, long expectedVal, long swapVal)
 {
 #if defined(HAS_BUILTIN_SYNC_VAL_COMPARE_AND_SWAP)
   return(__sync_val_compare_and_swap(pAddr, expectedVal, swapVal));
+#elif defined(__XBOX_360__)
+  unsigned int prev;
+  __asm 
+  {
+	// Inputs [pAddr, expectedVal, swapVal]
+    mr      r3, pAddr
+    mr      r4, expectedVal
+    mr      r5, swapVal
+retry:
+    lwarx   r6, r0, r3 // Load the current value of *pAddr(%2) into prev (%0) and lock pAddr,
+    cmpw    r6, r4 // Verify that the current value (%2) == old value (%3)
+	bne		done // Bail if the two values are not equal [not as expected]
+
+	stwcx.  r5, r0, r3 // Attempt to store swapVal (%4) value into *pAddr (%2) [p must still be reserved]
+	bne		retry // Loop if p was no longer reserved
+done:
+    stw     r6, prev // Reconcile multiple processors [if present]
+  };                             
+  return prev;
 #elif defined(__ppc__) || defined(__powerpc__) // PowerPC
   unsigned int prev;
   __asm__ __volatile__ (
@@ -67,7 +86,6 @@ long cas(volatile long *pAddr, long expectedVal, long swapVal)
   unsigned int prev;
   #error atomic cas undefined for mips
   return prev;
-
 #elif defined(TARGET_WINDOWS) || defined(_XBOX)
   long prev;
   __asm
@@ -150,7 +168,21 @@ long AtomicIncrement(volatile long* pAddr)
 {
 #if defined(HAS_BUILTIN_SYNC_ADD_AND_FETCH)
   return __sync_add_and_fetch(pAddr, 1);
+#elif defined(__XBOX_360__)
+  long val;
+  __asm
+  {
+	mr r3, pAddr
 
+retry:
+    lwarx   r6, r0, r3
+    addic   r6, r6, 1
+    stwcx.  r6, r0, r3
+    bne     retry
+
+    stw     r6, val
+  };
+  return val;
 #elif defined(__ppc__) || defined(__powerpc__) // PowerPC
   long val;
   __asm__ __volatile__ (
@@ -228,7 +260,20 @@ long AtomicAdd(volatile long* pAddr, long amount)
 {
 #if defined(HAS_BUILTIN_SYNC_ADD_AND_FETCH)
   return __sync_add_and_fetch(pAddr, amount);
-
+#elif defined(__XBOX_360__)
+  long val;
+  __asm 
+  {
+	  mr r3, pAddr
+	  mr r4, amount
+retry:
+      lwarx   r6, r0, r3
+	  add     r6, r0, r4
+	  stwcx.  r6, r0, r3
+	  bne retry
+	  stw r6, val
+  };
+  return val;
 #elif defined(__ppc__) || defined(__powerpc__) // PowerPC
   long val;
   __asm__ __volatile__ (
@@ -306,7 +351,19 @@ long AtomicDecrement(volatile long* pAddr)
 {
 #if defined(HAS_BUILTIN_SYNC_SUB_AND_FETCH)
   return __sync_sub_and_fetch(pAddr, 1);
-
+#elif defined(__XBOX_360__)
+  long val;
+  __asm 
+  {
+	  mr r3, pAddr
+retry:
+      lwarx   r6, r0, r3
+	  addic   r6, r6, -1     
+	  stwcx. r6, r0, r3
+	  bne retry
+	  stw r6, val
+  };
+  return val;
 #elif defined(__ppc__) || defined(__powerpc__) // PowerPC
   long val;
   __asm__ __volatile__ (
@@ -384,6 +441,22 @@ long AtomicSubtract(volatile long* pAddr, long amount)
 {
 #if defined(HAS_BUILTIN_SYNC_SUB_AND_FETCH)
   return __sync_sub_and_fetch(pAddr, amount);
+
+#elif defined(__XBOX_360__)
+  long val;
+  amount *= -1;
+  __asm 
+  {
+    mr r3, pAddr
+    mr r4, amount
+retry:
+    lwarx   r6, r0, r3
+    add     r6, r6, r4
+    stwcx.  r6, r0, r3
+    bne     retry
+    stw     r6, val
+  };
+  return val;
 
 #elif defined(__ppc__) || defined(__powerpc__) // PowerPC
   long val;

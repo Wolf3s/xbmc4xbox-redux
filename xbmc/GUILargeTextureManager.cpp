@@ -12,7 +12,11 @@
 #include "TextureCache.h"
 #include "commons/ilog.h"
 #include "guilib/GUIComponent.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "utils/JobManager.h"
 #include "utils/TimeUtils.h"
 #include "utils/log.h"
@@ -49,9 +53,15 @@ bool CImageLoader::DoWork()
   {
     // direct route - load the image
     unsigned int start = XbmcThreads::SystemClockMillis();
+#ifdef __XBOX_360__
     m_texture =
-        CTexture::LoadFromFile(loadPath, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(),
+        CTextureD3D9::LoadFromFile(loadPath, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(),
                                CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
+#else
+    m_texture =
+        CTextureD3D8::LoadFromFile(loadPath, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(),
+                               CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
+#endif
 
     if (XbmcThreads::SystemClockMillis() - start > 100)
       CLog::Log(LOGDEBUG, "%s - took %u ms to load %s", __FUNCTION__, XbmcThreads::SystemClockMillis() - start, loadPath.c_str());
@@ -119,14 +129,22 @@ bool CGUILargeTextureManager::CLargeTexture::DeleteIfRequired(bool deleteImmedia
   return false;
 }
 
-void CGUILargeTextureManager::CLargeTexture::SetTexture(boost::movelib::unique_ptr<CTexture> texture)
+#ifdef __XBOX_360__
+void CGUILargeTextureManager::CLargeTexture::SetTexture(boost::movelib::unique_ptr<CTextureD3D9> texture)
+#else
+void CGUILargeTextureManager::CLargeTexture::SetTexture(boost::movelib::unique_ptr<CTextureD3D8> texture)
+#endif
 {
   assert(!m_texture.size());
   if (texture)
   {
     const unsigned int width = texture->GetWidth();
     const unsigned int height = texture->GetHeight();
-    m_texture.Set(boost::shared_ptr<CTexture>(texture.release()), width, height);
+#ifdef __XBOX_360__
+    m_texture.Set(boost::shared_ptr<CTextureD3D9>(texture.release()), width, height);
+#else
+    m_texture.Set(boost::shared_ptr<CTextureD3D8>(texture.release()), width, height);
+#endif
   }
 }
 

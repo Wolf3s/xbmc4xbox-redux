@@ -21,12 +21,24 @@
  *
  */
 
+#ifdef __XBOX_360__
+#include "XBox360Renderer.h"
+#else
 #include "XBoxRenderer.h"
+#endif
 
+#ifdef __XBOX_360__
+class CPixelShaderRenderer : public CXBox360Renderer
+#else
 class CPixelShaderRenderer : public CXBoxRenderer
+#endif
 {
 public:
+#ifdef __XBOX_360__
+  CPixelShaderRenderer(LPDIRECT3DDEVICE9 pDevice);
+#else
   CPixelShaderRenderer(LPDIRECT3DDEVICE8 pDevice);
+#endif
   //~CPixelShaderRenderer();
 
   // Functions called from mplayer

@@ -39,6 +39,10 @@ typedef DWORD THREADFUNC;
 namespace XbmcThreads
 {
   inline static void ThreadSleep(unsigned int millis) { Sleep(millis); }
+#ifdef __XBOX_360__
+  inline static void ThreadYield() { /*TODO */ }
+#else
   inline static void ThreadYield() { NtYieldExecution(); }
+#endif
 }
 

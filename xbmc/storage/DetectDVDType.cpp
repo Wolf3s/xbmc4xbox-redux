@@ -37,7 +37,11 @@
 #include "application/ApplicationPlayer.h"
 #include "Util.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/Undocumented.h"
+#else
 #include "platform/xbox/Undocumented.h"
+#endif
 
 using namespace XFILE;
 using namespace MEDIA_DETECT;

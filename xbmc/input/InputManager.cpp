@@ -17,7 +17,9 @@
 #include "guilib/GUIAudioManager.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#ifndef __XBOX_360__
 #include "input/Keyboard.h"
+#endif
 #include "input/keyboard/KeyIDs.h"
 #include "input/keyboard/XBMC_vkeys.h"
 #include "network/EventServer.h"
@@ -40,16 +42,19 @@ CInputManager::~CInputManager()
 
 void CInputManager::InitializeInputs()
 {
+#ifndef __XBOX_360__
   if (FAILED(XBInput_CreateGamepads(&m_Gamepad)))
   {
     CLog::Log(LOGFATAL, "%s - failed to initialize gamepads!");
   }
+
   if (FAILED(XBInput_CreateIR_Remotes()))
   {
     CLog::Log(LOGFATAL, "%s - failed to initialize remotes!");
   }
 
   m_Keyboard.Initialize(NULL);
+#endif
 
   m_ctrDpad.SetDelays(100, 500);
 }
@@ -64,7 +69,11 @@ float DeadZone(float &f)
   return 0.0f;
 }
 
+#ifdef __XBOX_360__
+float MaxTrigger(ATG::GAMEPAD &gamepad)
+#else
 float MaxTrigger(XBGAMEPAD &gamepad)
+#endif
 {
   float max = fabs(gamepad.fX1);
   if (fabs(gamepad.fX2) > max)
@@ -78,6 +87,7 @@ float MaxTrigger(XBGAMEPAD &gamepad)
 
 void CInputManager::ReadInput()
 {
+#ifndef __XBOX_360__
   // Read the input from IR remote
   XBInput_GetInput(m_IR_Remote);
   ZeroMemory(&m_DefaultIR_Remote, sizeof(m_DefaultIR_Remote));
@@ -88,8 +98,50 @@ void CInputManager::ReadInput()
       m_DefaultIR_Remote.wButtons = m_IR_Remote[i].wButtons;
     }
   }
+#endif
 
   // Read the input from all connected gamepads
+#ifdef __XBOX_360__
+  ATG::Input::GetInput(m_Gamepad);
+  ZeroMemory(&m_DefaultGamepad, sizeof(m_DefaultGamepad));
+  float maxTrigger = 0.0f;
+  BOOL bActiveThumbs[XUSER_MAX_COUNT]  = { 0 }; // TODO: Take the xbmc-360 code and debug it
+  BOOL bActiveButtons[XUSER_MAX_COUNT] = { 0 };
+
+  for (int i = 0; i < 4; i++)
+  {
+	if (m_Gamepad[i].bConnected)
+    {
+      if (maxTrigger < MaxTrigger(m_Gamepad[i]))
+      {
+        maxTrigger = MaxTrigger(m_Gamepad[i]);
+        m_DefaultGamepad.fX1 = m_Gamepad[i].fX1;
+        m_DefaultGamepad.fY1 = m_Gamepad[i].fY1;
+        m_DefaultGamepad.fX2 = m_Gamepad[i].fX2;
+        m_DefaultGamepad.fY2 = m_Gamepad[i].fY2;
+      }
+      m_DefaultGamepad.wButtons |= m_Gamepad[i].wButtons;
+      m_DefaultGamepad.wPressedButtons |= m_Gamepad[i].wPressedButtons;
+      m_DefaultGamepad.wLastButtons |= m_Gamepad[i].wLastButtons;
+
+	  for( DWORD b=0; b<8; b++ )
+	  {
+		 m_DefaultGamepad.bLeftTrigger         |= m_Gamepad[i].bLeftTrigger;
+		 m_DefaultGamepad.bPressedLeftTrigger  |= m_Gamepad[i].bPressedLeftTrigger;
+		 m_DefaultGamepad.bLastLeftTrigger     |= m_Gamepad[i].bLastLeftTrigger;
+
+		 m_DefaultGamepad.bRightTrigger        |= m_Gamepad[i].bRightTrigger;
+		 m_DefaultGamepad.bPressedRightTrigger |= m_Gamepad[i].bPressedRightTrigger;
+		 m_DefaultGamepad.bLastRightTrigger    |= m_Gamepad[i].bLastRightTrigger;
+
+		 if( m_Gamepad[i].bLeftTrigger != m_Gamepad[i].bLastLeftTrigger )
+			 bActiveButtons[i] = TRUE;
+		 if( m_Gamepad[i].bRightTrigger != m_Gamepad[i].bLastRightTrigger )
+			 bActiveButtons[i] = TRUE;
+	   }
+    }
+  }
+#else
   XBInput_GetInput(m_Gamepad);
   ZeroMemory(&m_DefaultGamepad, sizeof(m_DefaultGamepad));
   float maxTrigger = 0.0f;
@@ -117,14 +169,17 @@ void CInputManager::ReadInput()
       }
     }
   }
+#endif
   // Secure the deadzones of the analog sticks
   m_DefaultGamepad.fX1 = DeadZone(m_DefaultGamepad.fX1);
   m_DefaultGamepad.fY1 = DeadZone(m_DefaultGamepad.fY1);
   m_DefaultGamepad.fX2 = DeadZone(m_DefaultGamepad.fX2);
   m_DefaultGamepad.fY2 = DeadZone(m_DefaultGamepad.fY2);
 
+#ifndef __XBOX_360__
   // Read the input from keyboard
   m_Keyboard.Update();
+#endif
 }
 
 bool CInputManager::ProcessGamepad(int windowId, float frameTime)
@@ -140,12 +195,21 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   WORD wButtons = m_DefaultGamepad.wButtons;
   WORD wDpad = wButtons & (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT);
 
+#ifdef __XBOX_360__
+  BYTE bLeftTrigger = m_DefaultGamepad.bLeftTrigger;
+  BYTE bRightTrigger = m_DefaultGamepad.bRightTrigger;
+  BYTE bButtonA = (m_DefaultGamepad.wButtons & XINPUT_GAMEPAD_A) ? 0xFF : 0;
+  BYTE bButtonB =  (m_DefaultGamepad.wButtons & XINPUT_GAMEPAD_B) ? 0xFF : 0;
+  BYTE bButtonX =  (m_DefaultGamepad.wButtons & XINPUT_GAMEPAD_X) ? 0xFF : 0;
+  BYTE bButtonY =  (m_DefaultGamepad.wButtons & XINPUT_GAMEPAD_Y) ? 0xFF : 0;
+#else
   BYTE bLeftTrigger = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_LEFT_TRIGGER];
   BYTE bRightTrigger = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_RIGHT_TRIGGER];
   BYTE bButtonA = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_A];
   BYTE bButtonB = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_B];
   BYTE bButtonX = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_X];
   BYTE bButtonY = m_DefaultGamepad.bAnalogButtons[XINPUT_GAMEPAD_Y];
+#endif
 
   // pass them through the delay
   WORD wDir = m_ctrDpad.DpadInput(wDpad, 0 != bLeftTrigger, 0 != bRightTrigger);
@@ -174,7 +238,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   // been recentered for at least 2 frames.
 
   // first the right stick
-  static lastRightStickKey = 0;
+  static int lastRightStickKey = 0;
   int newRightStickKey = 0;
   if (lastRightStickKey == KEY_BUTTON_RIGHT_THUMB_STICK_UP || lastRightStickKey == KEY_BUTTON_RIGHT_THUMB_STICK_DOWN)
   {
@@ -223,7 +287,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   }
 
   // now the left stick
-  static lastLeftStickKey = 0;
+  static int lastLeftStickKey = 0;
   int newLeftStickKey = 0;
   if (lastLeftStickKey == KEY_BUTTON_LEFT_THUMB_STICK_UP || lastLeftStickKey == KEY_BUTTON_LEFT_THUMB_STICK_DOWN)
   {
@@ -270,7 +334,7 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
   }
 
   // Trigger detection
-  static lastTriggerKey = 0;
+  static int lastTriggerKey = 0;
   int newTriggerKey = 0;
   if (bLeftTrigger)
     newTriggerKey = KEY_BUTTON_LEFT_ANALOG_TRIGGER;
@@ -355,6 +419,33 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
     if (OnKey(key))
       return true;
   }
+#ifdef __XBOX_360__
+  if (m_DefaultGamepad.wPressedButtons & XINPUT_GAMEPAD_A)
+  {
+    CKey key(KEY_BUTTON_A, bLeftTrigger, bRightTrigger, m_DefaultGamepad.fX1, m_DefaultGamepad.fY1, m_DefaultGamepad.fX2, m_DefaultGamepad.fY2, frameTime);
+    if (OnKey(key))
+      return true;
+  }
+  if (m_DefaultGamepad.wPressedButtons & XINPUT_GAMEPAD_B)
+  {
+    CKey key(KEY_BUTTON_B, bLeftTrigger, bRightTrigger, m_DefaultGamepad.fX1, m_DefaultGamepad.fY1, m_DefaultGamepad.fX2, m_DefaultGamepad.fY2, frameTime);
+    if (OnKey(key))
+      return true;
+  }
+
+  if (m_DefaultGamepad.wPressedButtons & XINPUT_GAMEPAD_X)
+  {
+    CKey key(KEY_BUTTON_X, bLeftTrigger, bRightTrigger, m_DefaultGamepad.fX1, m_DefaultGamepad.fY1, m_DefaultGamepad.fX2, m_DefaultGamepad.fY2, frameTime);
+    if (OnKey(key))
+      return true;
+  }
+  if (m_DefaultGamepad.wPressedButtons & XINPUT_GAMEPAD_Y)
+  {
+    CKey key(KEY_BUTTON_Y, bLeftTrigger, bRightTrigger, m_DefaultGamepad.fX1, m_DefaultGamepad.fY1, m_DefaultGamepad.fX2, m_DefaultGamepad.fY2, frameTime);
+    if (OnKey(key))
+      return true;
+  }
+#else
   if (m_DefaultGamepad.bPressedAnalogButtons[XINPUT_GAMEPAD_A])
   {
     CKey key(KEY_BUTTON_A, bLeftTrigger, bRightTrigger, m_DefaultGamepad.fX1, m_DefaultGamepad.fY1, m_DefaultGamepad.fX2, m_DefaultGamepad.fY2, frameTime);
@@ -392,9 +483,11 @@ bool CInputManager::ProcessGamepad(int windowId, float frameTime)
     if (OnKey(key))
       return true;
   }
+#endif
   return false;
 }
 
+#ifndef __XBOX_360__
 bool CInputManager::ProcessRemote(int windowId, float frameTime)
 {
   if (m_DefaultIR_Remote.wButtons)
@@ -424,8 +517,10 @@ bool CInputManager::ProcessKeyboard()
     key.SetHeld(m_Keyboard.KeyHeld());
     return OnKey(key);
   }
+
   return false;
 }
+#endif
 
 bool CInputManager::ProcessEventServer(int windowId, float frameTime)
 {
@@ -536,9 +631,13 @@ bool CInputManager::Process(int windowId, float frameTime)
   ReadInput();
 
   // process input actions
+#ifndef __XBOX_360__
   ProcessRemote(windowId, frameTime);
+#endif
   ProcessGamepad(windowId, frameTime);
+#ifndef __XBOX_360__
   ProcessKeyboard();
+#endif
   ProcessEventServer(windowId, frameTime);
 
   return true;
@@ -579,6 +678,7 @@ bool CInputManager::OnKey(const CKey& key)
     return true;
   }
 
+#ifndef __XBOX_360__
   if (iWin != WINDOW_FULLSCREEN_VIDEO)
   {
     // current active window isnt the fullscreen window
@@ -635,6 +735,7 @@ bool CInputManager::OnKey(const CKey& key)
         return true;
       // failed to handle the keyboard action, drop down through to standard action
     }
+
     if (key.GetFromHttpApi())
     {
       if (key.GetButtonCode() != KEY_INVALID)
@@ -642,7 +743,10 @@ bool CInputManager::OnKey(const CKey& key)
     }
     else
       action = CButtonTranslator::GetInstance().GetAction(iWin, key);
+
   }
+#endif
+
   if (!key.IsAnalogButton())
     CLog::Log(LOGDEBUG, "%i pressed, window %i, action is %s",
                (int)key.GetButtonCode(), iWin, action.GetName().c_str());

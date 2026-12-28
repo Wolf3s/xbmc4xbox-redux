@@ -126,7 +126,11 @@ protected:
   void SetGlyphStrength(FT_GlyphSlot slot, int glyphStrength);
   static void ObliqueGlyph(FT_GlyphSlot slot);
 
+#ifdef __XBOX_360__
+  LPDIRECT3DTEXTURE9 m_texture; // texture that holds our rendered characters (8bit alpha only)
+#else
   LPDIRECT3DTEXTURE8 m_texture; // texture that holds our rendered characters (8bit alpha only)
+#endif
 
   unsigned int m_textureWidth; // width of our texture
   unsigned int m_textureHeight; // height of our texture
@@ -167,6 +171,25 @@ protected:
 
   int m_numCharactersRendered;
 
+#ifdef __XBOX_360__
+	struct CUSTOMVERTEX
+	{
+		float fPosition[3];
+		float fTexCoord[2];
+	};
+
+	// Batched character rendering - Accumulates quads and draws in one call
+	static const DWORD MAX_BATCH_CHARS = 256;
+	static const DWORD MAX_BATCH_VERTICES = MAX_BATCH_CHARS * 6; // Triangle list: 6 verts per quad
+	CUSTOMVERTEX m_vertexBatch[MAX_BATCH_VERTICES];
+	DWORD m_batchVertexCount;
+	D3DCOLOR m_lastColor;
+	void FlushBatch();
+
+	IDirect3DVertexDeclaration9*	m_pVertexDecl; // Vertex format decl
+	IDirect3DVertexShader9*			m_pVertexShader; // Vertex Shader
+	IDirect3DPixelShader9*			m_pPixelShader;  // Pixel Shader
+#endif
 private:
   float GetTabSpaceLength();
 

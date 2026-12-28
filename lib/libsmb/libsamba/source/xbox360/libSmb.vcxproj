@@ -1,0 +1,526 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="CodeAnalysis|Xbox 360">
+      <Configuration>CodeAnalysis</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Xbox 360">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Profile|Xbox 360">
+      <Configuration>Profile</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Profile_FastCap|Xbox 360">
+      <Configuration>Profile_FastCap</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox 360">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_LTCG|Xbox 360">
+      <Configuration>Release_LTCG</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{2ED07F6D-6239-4EFF-92B0-3AA98035CADE}</ProjectGuid>
+    <Keyword>Xbox360Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <OutputFile>$(OutDir)libsmbd.lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <OutputFile>$(OutDir)libsmb.lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <OutputFile>$(OutDir)libsmb.lib</OutputFile>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+      <ExceptionHandling>false</ExceptionHandling>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>_DEBUG;_XBOX;_LIB;_SAMBA_BUILD_;__XBOX_360__</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+      <AdditionalIncludeDirectories>.\;..\;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+      <ExceptionHandling>false</ExceptionHandling>
+      <MinimalRebuild>true</MinimalRebuild>
+      <PREfast>AnalyzeOnly</PREfast>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>_DEBUG;_XBOX;_LIB</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <ExceptionHandling>false</ExceptionHandling>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;PROFILE;_LIB</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <IgnoreSpecificDefaultLibraries>xapilib.lib</IgnoreSpecificDefaultLibraries>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <ExceptionHandling>false</ExceptionHandling>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <CallAttributedProfiling>Fastcap</CallAttributedProfiling>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;PROFILE;FASTCAP;_LIB;_SAMBA_BUILD_;__XBOX_360__</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>.\;..\;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <ExceptionHandling>false</ExceptionHandling>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;_LIB;_SAMBA_BUILD_;__XBOX_360__</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>.\;..\;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <ExceptionHandling>false</ExceptionHandling>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;LTCG;_LIB</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="..\include\config.h.in" />
+    <None Include="..\include\stamp-h" />
+    <None Include="..\include\stamp-h.in" />
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\ads.h" />
+    <ClInclude Include="..\include\ads_cldap.h" />
+    <ClInclude Include="..\include\ads_dns.h" />
+    <ClInclude Include="..\include\adt_tree.h" />
+    <ClInclude Include="..\include\asn_1.h" />
+    <ClInclude Include="..\include\auth.h" />
+    <ClInclude Include="..\include\authdata.h" />
+    <ClInclude Include="..\include\build_env.h" />
+    <ClInclude Include="..\include\byteorder.h" />
+    <ClInclude Include="..\include\charset.h" />
+    <ClInclude Include="..\include\client.h" />
+    <ClInclude Include="..\include\clitar.h" />
+    <ClInclude Include="..\include\config.h" />
+    <ClInclude Include="..\include\config_mingw.h" />
+    <ClInclude Include="..\include\debug.h" />
+    <ClInclude Include="..\include\debugparse.h" />
+    <ClInclude Include="..\include\dlinklist.h" />
+    <ClInclude Include="..\include\doserr.h" />
+    <ClInclude Include="..\include\dynconfig.h" />
+    <ClInclude Include="..\include\event.h" />
+    <ClInclude Include="..\include\fake_file.h" />
+    <ClInclude Include="..\include\gpo.h" />
+    <ClInclude Include="..\include\hmacmd5.h" />
+    <ClInclude Include="..\include\idmap.h" />
+    <ClInclude Include="..\include\includes.h" />
+    <ClInclude Include="..\include\interfaces.h" />
+    <ClInclude Include="..\include\intl.h" />
+    <ClInclude Include="..\include\libmsrpc.h" />
+    <ClInclude Include="..\include\libmsrpc_internal.h" />
+    <ClInclude Include="..\include\libsmbclient.h" />
+    <ClInclude Include="..\include\libsmb_internal.h" />
+    <ClInclude Include="..\include\local.h" />
+    <ClInclude Include="..\include\MacExtensions.h" />
+    <ClInclude Include="..\include\mangle.h" />
+    <ClInclude Include="..\include\mapping.h" />
+    <ClInclude Include="..\include\md5.h" />
+    <ClInclude Include="..\include\messages.h" />
+    <ClInclude Include="..\include\module.h" />
+    <ClInclude Include="..\include\msdfs.h" />
+    <ClInclude Include="..\include\nameserv.h" />
+    <ClInclude Include="..\include\ntdomain.h" />
+    <ClInclude Include="..\include\nterr.h" />
+    <ClInclude Include="..\include\ntioctl.h" />
+    <ClInclude Include="..\include\ntlmssp.h" />
+    <ClInclude Include="..\include\ntquotas.h" />
+    <ClInclude Include="..\include\nt_printing.h" />
+    <ClInclude Include="..\include\nt_status.h" />
+    <ClInclude Include="..\include\passdb.h" />
+    <ClInclude Include="..\include\popt_common.h" />
+    <ClInclude Include="..\include\printing.h" />
+    <ClInclude Include="..\include\privileges.h" />
+    <ClInclude Include="..\include\proto.h" />
+    <ClInclude Include="..\include\pstring.h" />
+    <ClInclude Include="..\include\rap.h" />
+    <ClInclude Include="..\include\regfio.h" />
+    <ClInclude Include="..\include\reg_objects.h" />
+    <ClInclude Include="..\include\rpc_brs.h" />
+    <ClInclude Include="..\include\rpc_client.h" />
+    <ClInclude Include="..\include\rpc_dce.h" />
+    <ClInclude Include="..\include\rpc_dfs.h" />
+    <ClInclude Include="..\include\rpc_ds.h" />
+    <ClInclude Include="..\include\rpc_echo.h" />
+    <ClInclude Include="..\include\rpc_eventlog.h" />
+    <ClInclude Include="..\include\rpc_lsa.h" />
+    <ClInclude Include="..\include\rpc_misc.h" />
+    <ClInclude Include="..\include\rpc_netlogon.h" />
+    <ClInclude Include="..\include\rpc_ntsvcs.h" />
+    <ClInclude Include="..\include\rpc_perfcount.h" />
+    <ClInclude Include="..\include\rpc_perfcount_defs.h" />
+    <ClInclude Include="..\include\rpc_reg.h" />
+    <ClInclude Include="..\include\rpc_samr.h" />
+    <ClInclude Include="..\include\rpc_secdes.h" />
+    <ClInclude Include="..\include\rpc_shutdown.h" />
+    <ClInclude Include="..\include\rpc_spoolss.h" />
+    <ClInclude Include="..\include\rpc_srvsvc.h" />
+    <ClInclude Include="..\include\rpc_svcctl.h" />
+    <ClInclude Include="..\include\rpc_wkssvc.h" />
+    <ClInclude Include="..\include\safe_string.h" />
+    <ClInclude Include="..\include\samba_linux_quota.h" />
+    <ClInclude Include="..\include\samba_xfs_quota.h" />
+    <ClInclude Include="..\include\secrets.h" />
+    <ClInclude Include="..\include\session.h" />
+    <ClInclude Include="..\include\smb.h" />
+    <ClInclude Include="..\include\smbldap.h" />
+    <ClInclude Include="..\include\smbprofile.h" />
+    <ClInclude Include="..\include\smb_acls.h" />
+    <ClInclude Include="..\include\smb_ldap.h" />
+    <ClInclude Include="..\include\smb_macros.h" />
+    <ClInclude Include="..\include\smb_share_modes.h" />
+    <ClInclude Include="..\include\socket_wrapper.h" />
+    <ClInclude Include="..\include\spnego.h" />
+    <ClInclude Include="..\include\srvstr.h" />
+    <ClInclude Include="..\include\sysquotas.h" />
+    <ClInclude Include="..\include\talloc.h" />
+    <ClInclude Include="..\include\trans2.h" />
+    <ClInclude Include="..\include\util_getent.h" />
+    <ClInclude Include="..\include\version.h" />
+    <ClInclude Include="..\include\vfs.h" />
+    <ClInclude Include="..\include\vfs_macros.h" />
+    <ClInclude Include="..\include\xfile.h" />
+    <ClInclude Include="..\tdb\spinlock.h" />
+    <ClInclude Include="..\tdb\tdb.h" />
+    <ClInclude Include="..\tdb\tdbutil.h" />
+    <ClInclude Include="dirent.h" />
+    <ClInclude Include="xb360_defines.h" />
+    <ClInclude Include="xb360_socketutil.h" />
+    <ClInclude Include="xb360_util.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\dynconfig.c" />
+    <ClCompile Include="..\intl\lang_tdb.c" />
+    <ClCompile Include="..\libads\ads_status.c" />
+    <ClCompile Include="..\libsmb\asn1.c" />
+    <ClCompile Include="..\libsmb\cliconnect.c" />
+    <ClCompile Include="..\libsmb\clidfs.c" />
+    <ClCompile Include="..\libsmb\clidgram.c" />
+    <ClCompile Include="..\libsmb\clientgen.c" />
+    <ClCompile Include="..\libsmb\clierror.c" />
+    <ClCompile Include="..\libsmb\clifile.c" />
+    <ClCompile Include="..\libsmb\clifsinfo.c" />
+    <ClCompile Include="..\libsmb\clikrb5.c" />
+    <ClCompile Include="..\libsmb\clilist.c" />
+    <ClCompile Include="..\libsmb\climessage.c" />
+    <ClCompile Include="..\libsmb\clioplock.c" />
+    <ClCompile Include="..\libsmb\cliprint.c" />
+    <ClCompile Include="..\libsmb\cliquota.c" />
+    <ClCompile Include="..\libsmb\clirap.c" />
+    <ClCompile Include="..\libsmb\clirap2.c" />
+    <ClCompile Include="..\libsmb\clireadwrite.c" />
+    <ClCompile Include="..\libsmb\clisecdesc.c" />
+    <ClCompile Include="..\libsmb\clispnego.c" />
+    <ClCompile Include="..\libsmb\clistr.c" />
+    <ClCompile Include="..\libsmb\clitrans.c" />
+    <ClCompile Include="..\libsmb\conncache.c" />
+    <ClCompile Include="..\libsmb\credentials.c" />
+    <ClCompile Include="..\libsmb\dcerpc_err.c" />
+    <ClCompile Include="..\libsmb\doserr.c" />
+    <ClCompile Include="..\libsmb\errormap.c" />
+    <ClCompile Include="..\libsmb\gpo.c" />
+    <ClCompile Include="..\libsmb\libsmbclient.c" />
+    <ClCompile Include="..\libsmb\libsmb_cache.c" />
+    <ClCompile Include="..\libsmb\libsmb_compat.c" />
+    <ClCompile Include="..\libsmb\namecache.c" />
+    <ClCompile Include="..\libsmb\namequery.c" />
+    <ClCompile Include="..\libsmb\namequery_dc.c" />
+    <ClCompile Include="..\libsmb\nmblib.c" />
+    <ClCompile Include="..\libsmb\nterr.c" />
+    <ClCompile Include="..\libsmb\ntlmssp.c" />
+    <ClCompile Include="..\libsmb\ntlmssp_parse.c" />
+    <ClCompile Include="..\libsmb\ntlmssp_sign.c" />
+    <ClCompile Include="..\libsmb\ntlm_check.c" />
+    <ClCompile Include="..\libsmb\passchange.c" />
+    <ClCompile Include="..\libsmb\pwd_cache.c" />
+    <ClCompile Include="..\libsmb\samlogon_cache.c" />
+    <ClCompile Include="..\libsmb\smbdes.c" />
+    <ClCompile Include="..\libsmb\smbencrypt.c" />
+    <ClCompile Include="..\libsmb\smberr.c" />
+    <ClCompile Include="..\libsmb\smb_signing.c" />
+    <ClCompile Include="..\libsmb\spnego.c" />
+    <ClCompile Include="..\libsmb\trustdom_cache.c" />
+    <ClCompile Include="..\libsmb\trusts_util.c" />
+    <ClCompile Include="..\libsmb\unexpected.c" />
+    <ClCompile Include="..\lib\access.c" />
+    <ClCompile Include="..\lib\account_pol.c" />
+    <ClCompile Include="..\lib\adt_tree.c" />
+    <ClCompile Include="..\lib\afs.c" />
+    <ClCompile Include="..\lib\afs_settoken.c" />
+    <ClCompile Include="..\lib\arc4.c" />
+    <ClCompile Include="..\lib\audit.c" />
+    <ClCompile Include="..\lib\bitmap.c" />
+    <ClCompile Include="..\lib\charcnv.c" />
+    <ClCompile Include="..\lib\clobber.c" />
+    <ClCompile Include="..\lib\crc32.c" />
+    <ClCompile Include="..\lib\data_blob.c" />
+    <ClCompile Include="..\lib\debug.c" />
+    <ClCompile Include="..\lib\display_sec.c" />
+    <ClCompile Include="..\lib\dmallocmsg.c" />
+    <ClCompile Include="..\lib\dprintf.c" />
+    <ClCompile Include="..\lib\dummyroot.c" />
+    <ClCompile Include="..\lib\dummysmbd.c" />
+    <ClCompile Include="..\lib\events.c" />
+    <ClCompile Include="..\lib\fsusage.c" />
+    <ClCompile Include="..\lib\gencache.c" />
+    <ClCompile Include="..\lib\genrand.c" />
+    <ClCompile Include="..\lib\getsmbpass.c" />
+    <ClCompile Include="..\lib\hmacmd5.c" />
+    <ClCompile Include="..\lib\iconv.c" />
+    <ClCompile Include="..\lib\interface.c" />
+    <ClCompile Include="..\lib\interfaces.c" />
+    <ClCompile Include="..\lib\ldap_escape.c" />
+    <ClCompile Include="..\lib\md4.c" />
+    <ClCompile Include="..\lib\md5.c" />
+    <ClCompile Include="..\lib\messages.c" />
+    <ClCompile Include="..\lib\module.c" />
+    <ClCompile Include="..\lib\ms_fnmatch.c" />
+    <ClCompile Include="..\lib\pam_errors.c" />
+    <ClCompile Include="..\lib\pidfile.c" />
+    <ClCompile Include="..\lib\popt_common.c" />
+    <ClCompile Include="..\lib\privileges.c" />
+    <ClCompile Include="..\lib\readline.c" />
+    <ClCompile Include="..\lib\repdir.c" />
+    <ClCompile Include="..\lib\replace.c" />
+    <ClCompile Include="..\lib\replace1.c" />
+    <ClCompile Include="..\lib\secace.c" />
+    <ClCompile Include="..\lib\secacl.c" />
+    <ClCompile Include="..\lib\secdesc.c" />
+    <ClCompile Include="..\lib\select.c" />
+    <ClCompile Include="..\lib\sendfile.c" />
+    <ClCompile Include="..\lib\server_mutex.c" />
+    <ClCompile Include="..\lib\sharesec.c" />
+    <ClCompile Include="..\lib\signal.c" />
+    <ClCompile Include="..\lib\smbrun.c" />
+    <ClCompile Include="..\lib\snprintf.c" />
+    <ClCompile Include="..\lib\sock_exec.c" />
+    <ClCompile Include="..\lib\substitute.c" />
+    <ClCompile Include="..\lib\sysacls.c" />
+    <ClCompile Include="..\lib\sysquotas.c" />
+    <ClCompile Include="..\lib\sysquotas_4A.c" />
+    <ClCompile Include="..\lib\sysquotas_linux.c" />
+    <ClCompile Include="..\lib\sysquotas_xfs.c" />
+    <ClCompile Include="..\lib\system.c" />
+    <ClCompile Include="..\lib\talloc.c" />
+    <ClCompile Include="..\lib\tallocmsg.c" />
+    <ClCompile Include="..\lib\talloctort.c" />
+    <ClCompile Include="..\lib\time.c" />
+    <ClCompile Include="..\lib\timegm.c" />
+    <ClCompile Include="..\lib\ufc.c" />
+    <ClCompile Include="..\lib\username.c" />
+    <ClCompile Include="..\lib\util.c" />
+    <ClCompile Include="..\lib\util_file.c" />
+    <ClCompile Include="..\lib\util_nscd.c" />
+    <ClCompile Include="..\lib\util_pw.c" />
+    <ClCompile Include="..\lib\util_seaccess.c" />
+    <ClCompile Include="..\lib\util_sec.c" />
+    <ClCompile Include="..\lib\util_sid.c" />
+    <ClCompile Include="..\lib\util_sock.c" />
+    <ClCompile Include="..\lib\util_str.c" />
+    <ClCompile Include="..\lib\util_unistr.c" />
+    <ClCompile Include="..\lib\util_uuid.c" />
+    <ClCompile Include="..\lib\version.c" />
+    <ClCompile Include="..\lib\wins_srv.c" />
+    <ClCompile Include="..\lib\xfile.c" />
+    <ClCompile Include="..\param\loadparm.c" />
+    <ClCompile Include="..\param\params.c" />
+    <ClCompile Include="..\passdb\machine_sid.c" />
+    <ClCompile Include="..\passdb\secrets.c" />
+    <ClCompile Include="..\rpc_client\cli_dfs.c" />
+    <ClCompile Include="..\rpc_client\cli_ds.c" />
+    <ClCompile Include="..\rpc_client\cli_echo.c" />
+    <ClCompile Include="..\rpc_client\cli_lsarpc.c" />
+    <ClCompile Include="..\rpc_client\cli_netlogon.c" />
+    <ClCompile Include="..\rpc_client\cli_pipe.c" />
+    <ClCompile Include="..\rpc_client\cli_reg.c" />
+    <ClCompile Include="..\rpc_client\cli_samr.c" />
+    <ClCompile Include="..\rpc_client\cli_shutdown.c" />
+    <ClCompile Include="..\rpc_client\cli_spoolss.c" />
+    <ClCompile Include="..\rpc_client\cli_spoolss_notify.c" />
+    <ClCompile Include="..\rpc_client\cli_srvsvc.c" />
+    <ClCompile Include="..\rpc_client\cli_svcctl.c" />
+    <ClCompile Include="..\rpc_client\cli_wkssvc.c" />
+    <ClCompile Include="..\rpc_parse\parse_buffer.c" />
+    <ClCompile Include="..\rpc_parse\parse_dfs.c" />
+    <ClCompile Include="..\rpc_parse\parse_ds.c" />
+    <ClCompile Include="..\rpc_parse\parse_echo.c" />
+    <ClCompile Include="..\rpc_parse\parse_eventlog.c" />
+    <ClCompile Include="..\rpc_parse\parse_lsa.c" />
+    <ClCompile Include="..\rpc_parse\parse_misc.c" />
+    <ClCompile Include="..\rpc_parse\parse_net.c" />
+    <ClCompile Include="..\rpc_parse\parse_ntsvcs.c" />
+    <ClCompile Include="..\rpc_parse\parse_prs.c" />
+    <ClCompile Include="..\rpc_parse\parse_reg.c" />
+    <ClCompile Include="..\rpc_parse\parse_rpc.c" />
+    <ClCompile Include="..\rpc_parse\parse_samr.c" />
+    <ClCompile Include="..\rpc_parse\parse_sec.c" />
+    <ClCompile Include="..\rpc_parse\parse_shutdown.c" />
+    <ClCompile Include="..\rpc_parse\parse_spoolss.c" />
+    <ClCompile Include="..\rpc_parse\parse_srv.c" />
+    <ClCompile Include="..\rpc_parse\parse_svcctl.c" />
+    <ClCompile Include="..\rpc_parse\parse_wks.c" />
+    <ClCompile Include="..\tdb\spinlock.c" />
+    <ClCompile Include="..\tdb\tdb.c" />
+    <ClCompile Include="..\tdb\tdbback.c" />
+    <ClCompile Include="..\tdb\tdbutil.c" />
+    <ClCompile Include="dirent.c" />
+    <ClCompile Include="xb360_socketutil.c" />
+    <ClCompile Include="xb360_util.c" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

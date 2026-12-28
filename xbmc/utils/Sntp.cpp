@@ -688,6 +688,7 @@ BOOL CSNTPClient::GetServerTime(LPCTSTR pszHostName, NtpServerResponse& response
 BOOL CSNTPClient::SetClientTime(const CNtpTime& NewTime)
 {
   BOOL bSuccess = FALSE;
+#ifndef __XBOX_360__ // TODO: Check if exists some implmentation of timer
   SYSTEMTIME st = NewTime;
   SYSTEMTIME prevTime;
   GetSystemTime(&prevTime);
@@ -696,6 +697,7 @@ BOOL CSNTPClient::SetClientTime(const CNtpTime& NewTime)
   SystemTimeToFileTime(&st, &stNew);
   SystemTimeToFileTime(&prevTime, &stOld);
   bSuccess = NtSetSystemTime(&stNew, &stOld);
+#endif
   return bSuccess;
 }
 

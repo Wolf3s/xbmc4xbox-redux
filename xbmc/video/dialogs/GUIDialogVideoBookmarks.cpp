@@ -415,11 +415,19 @@ bool CGUIDialogVideoBookmarks::AddBookmark(CVideoInfoTag* tag)
   }
 
   CSingleLock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+#ifdef __XBOX_360__
+  LPDIRECT3DTEXTURE9 texture = NULL;
+#else
   LPDIRECT3DTEXTURE8 texture = NULL;
+#endif
   if (D3D_OK == D3DXCreateTexture(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice(), width, height, 1, 0, D3DFMT_LIN_A8R8G8B8, D3DPOOL_MANAGED, &texture))
   {
+#ifdef __XBOX_360__
+    LPDIRECT3DSURFACE9 surface = NULL;
+#else
     LPDIRECT3DSURFACE8 surface = NULL;
-    texture->GetSurfaceLevel(0, &surface);
+#endif
+	texture->GetSurfaceLevel(0, &surface);
     D3DLOCKED_RECT lockedRect;
     surface->LockRect(&lockedRect, NULL, NULL);
 

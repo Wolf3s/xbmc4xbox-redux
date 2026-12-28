@@ -31,6 +31,10 @@
 #define GAMMA_RAMP_FLAG  D3DSGR_IMMEDIATE
 
 #include <xgraphics.h>
+#ifdef __XBOX_360__
+#include <d3d9.h>
+#include <d3dx9.h>
+#else
 #include <d3d8.h>
 #include <d3dx8.h>
 
@@ -39,4 +43,5 @@
 
 // sadly D3DXCreateTexture won't consider linear formats with non power of 2 textures as valid, thus we use standard instead
 #define D3DXCreateTexture(device, width, height, levels, usage, format, pool, texture) (device)->CreateTexture(width, height, levels, usage, format, pool, texture)
+#endif
 #endif

@@ -40,7 +40,11 @@
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/storage/IoSupport.h"
+#else
 #include "platform/xbox/storage/IoSupport.h"
+#endif
 
 #define BACKGROUND_IMAGE       999
 #define GROUP_LIST             996

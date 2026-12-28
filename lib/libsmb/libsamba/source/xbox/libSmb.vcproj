@@ -20,7 +20,7 @@
 				Name="VCCLCompilerTool"
 				Optimization="0"
 				OptimizeForProcessor="2"
-				AdditionalIncludeDirectories="xbox;include;ubiqx;smbwrapper;popt;nsswitch;."
+				AdditionalIncludeDirectories=".\xbox;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch;."
 				PreprocessorDefinitions="_DEBUG;_XBOX;_SAMBA_BUILD_"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -108,7 +108,7 @@
 				Optimization="3"
 				OmitFramePointers="TRUE"
 				OptimizeForProcessor="2"
-				AdditionalIncludeDirectories="xbox;include;ubiqx;smbwrapper;popt;nsswitch"
+				AdditionalIncludeDirectories=".\xbox;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch;."
 				PreprocessorDefinitions="NDEBUG;_XBOX;PROFILE;FASTCAP;_SAMBA_BUILD_"
 				StringPooling="FALSE"
 				RuntimeLibrary="0"
@@ -163,7 +163,7 @@
 				FavorSizeOrSpeed="2"
 				OmitFramePointers="TRUE"
 				OptimizeForProcessor="2"
-				AdditionalIncludeDirectories="xbox;include;ubiqx;smbwrapper;popt;nsswitch;."
+				AdditionalIncludeDirectories=".\xbox;..\include;..\ubiqx;..\smbwrapper;..\popt;..\nsswitch;."
 				PreprocessorDefinitions="NDEBUG;_XBOX;_SAMBA_BUILD_"
 				StringPooling="FALSE"
 				ExceptionHandling="FALSE"
@@ -251,156 +251,156 @@
 			Name="include"
 			Filter="">
 			<File
-				RelativePath=".\include\config.h">
+				RelativePath="..\include\config.h">
 			</File>
 			<File
-				RelativePath=".\include\debug.h">
+				RelativePath="..\include\debug.h">
 			</File>
 			<File
-				RelativePath=".\include\includes.h">
+				RelativePath="..\include\includes.h">
 			</File>
 			<File
-				RelativePath=".\include\libsmb_internal.h">
+				RelativePath="..\include\libsmb_internal.h">
 			</File>
 			<File
-				RelativePath=".\include\libsmbclient.h">
+				RelativePath="..\include\libsmbclient.h">
 			</File>
 			<File
-				RelativePath=".\include\local.h">
+				RelativePath="..\include\local.h">
 			</File>
 			<File
-				RelativePath=".\include\ntdomain.h">
+				RelativePath="..\include\ntdomain.h">
 			</File>
 			<File
-				RelativePath=".\include\nterr.h">
+				RelativePath="..\include\nterr.h">
 			</File>
 			<File
-				RelativePath=".\include\privileges.h">
+				RelativePath="..\include\privileges.h">
 			</File>
 			<File
-				RelativePath=".\include\proto.h">
+				RelativePath="..\include\proto.h">
 			</File>
 			<File
-				RelativePath=".\include\rpc_secdes.h">
+				RelativePath="..\include\rpc_secdes.h">
 			</File>
 			<File
-				RelativePath=".\include\smb.h">
+				RelativePath="..\include\smb.h">
 			</File>
 			<File
-				RelativePath=".\include\vfs.h">
+				RelativePath="..\include\vfs.h">
 			</File>
 		</Filter>
 		<Filter
 			Name="xbox"
 			Filter="">
 			<File
-				RelativePath=".\xbox\dirent.c">
+				RelativePath="..\xbox\dirent.c">
 			</File>
 			<File
-				RelativePath=".\xbox\dirent.h">
+				RelativePath="..\xbox\dirent.h">
 			</File>
 			<File
-				RelativePath=".\xbox\xb_defines.h">
+				RelativePath="..\xbox\xb_defines.h">
 			</File>
 			<File
-				RelativePath=".\xbox\xb_socketutil.c">
+				RelativePath="..\xbox\xb_socketutil.c">
 			</File>
 			<File
-				RelativePath=".\xbox\xb_socketutil.h">
+				RelativePath="..\xbox\xb_socketutil.h">
 			</File>
 			<File
-				RelativePath=".\xbox\xb_util.c">
+				RelativePath="..\xbox\xb_util.c">
 			</File>
 			<File
-				RelativePath=".\xbox\xb_util.h">
+				RelativePath="..\xbox\xb_util.h">
 			</File>
 		</Filter>
 		<Filter
 			Name="libsmb"
 			Filter="">
 			<File
-				RelativePath=".\libsmb\asn1.c">
+				RelativePath="..\libsmb\asn1.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\cliconnect.c">
+				RelativePath="..\libsmb\cliconnect.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clidfs.c">
+				RelativePath="..\libsmb\clidfs.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clidgram.c">
+				RelativePath="..\libsmb\clidgram.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clientgen.c">
+				RelativePath="..\libsmb\clientgen.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clierror.c">
+				RelativePath="..\libsmb\clierror.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clifile.c">
+				RelativePath="..\libsmb\clifile.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clifsinfo.c">
+				RelativePath="..\libsmb\clifsinfo.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clikrb5.c">
+				RelativePath="..\libsmb\clikrb5.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clilist.c">
+				RelativePath="..\libsmb\clilist.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\climessage.c">
+				RelativePath="..\libsmb\climessage.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clioplock.c">
+				RelativePath="..\libsmb\clioplock.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\cliprint.c">
+				RelativePath="..\libsmb\cliprint.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\cliquota.c">
+				RelativePath="..\libsmb\cliquota.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clirap.c">
+				RelativePath="..\libsmb\clirap.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clirap2.c">
+				RelativePath="..\libsmb\clirap2.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clireadwrite.c">
+				RelativePath="..\libsmb\clireadwrite.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clisecdesc.c">
+				RelativePath="..\libsmb\clisecdesc.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clispnego.c">
+				RelativePath="..\libsmb\clispnego.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clistr.c">
+				RelativePath="..\libsmb\clistr.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\clitrans.c">
+				RelativePath="..\libsmb\clitrans.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\conncache.c">
+				RelativePath="..\libsmb\conncache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\credentials.c">
+				RelativePath="..\libsmb\credentials.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\dcerpc_err.c">
+				RelativePath="..\libsmb\dcerpc_err.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\doserr.c">
+				RelativePath="..\libsmb\doserr.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\errormap.c">
+				RelativePath="..\libsmb\errormap.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\libsmb_cache.c">
+				RelativePath="..\libsmb\libsmb_cache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\libsmb_compat.c">
+				RelativePath="..\libsmb\libsmb_compat.c">
 				<FileConfiguration
 					Name="Debug|Xbox">
 					<Tool
@@ -409,400 +409,400 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath=".\libsmb\libsmbclient.c">
+				RelativePath="..\libsmb\libsmbclient.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\namecache.c">
+				RelativePath="..\libsmb\namecache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\namequery.c">
+				RelativePath="..\libsmb\namequery.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\namequery_dc.c">
+				RelativePath="..\libsmb\namequery_dc.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\nmblib.c">
+				RelativePath="..\libsmb\nmblib.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\nterr.c">
+				RelativePath="..\libsmb\nterr.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\ntlmssp.c">
+				RelativePath="..\libsmb\ntlmssp.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\ntlmssp_parse.c">
+				RelativePath="..\libsmb\ntlmssp_parse.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\ntlmssp_sign.c">
+				RelativePath="..\libsmb\ntlmssp_sign.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\passchange.c">
+				RelativePath="..\libsmb\passchange.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\pwd_cache.c">
+				RelativePath="..\libsmb\pwd_cache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\samlogon_cache.c">
+				RelativePath="..\libsmb\samlogon_cache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\smb_signing.c">
+				RelativePath="..\libsmb\smb_signing.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\smbdes.c">
+				RelativePath="..\libsmb\smbdes.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\smbencrypt.c">
+				RelativePath="..\libsmb\smbencrypt.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\smberr.c">
+				RelativePath="..\libsmb\smberr.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\trustdom_cache.c">
+				RelativePath="..\libsmb\trustdom_cache.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\trusts_util.c">
+				RelativePath="..\libsmb\trusts_util.c">
 			</File>
 			<File
-				RelativePath=".\libsmb\unexpected.c">
+				RelativePath="..\libsmb\unexpected.c">
 			</File>
 		</Filter>
 		<Filter
 			Name="lib"
 			Filter="">
 			<File
-				RelativePath=".\lib\access.c">
+				RelativePath="..\lib\access.c">
 			</File>
 			<File
-				RelativePath=".\lib\account_pol.c">
+				RelativePath="..\lib\account_pol.c">
 			</File>
 			<File
-				RelativePath=".\lib\adt_tree.c">
+				RelativePath="..\lib\adt_tree.c">
 			</File>
 			<File
-				RelativePath=".\lib\afs.c">
+				RelativePath="..\lib\afs.c">
 			</File>
 			<File
-				RelativePath=".\lib\arc4.c">
+				RelativePath="..\lib\arc4.c">
 			</File>
 			<File
-				RelativePath=".\lib\bitmap.c">
+				RelativePath="..\lib\bitmap.c">
 			</File>
 			<File
-				RelativePath=".\lib\charcnv.c">
+				RelativePath="..\lib\charcnv.c">
 			</File>
 			<File
-				RelativePath=".\lib\clobber.c">
+				RelativePath="..\lib\clobber.c">
 			</File>
 			<File
-				RelativePath=".\lib\crc32.c">
+				RelativePath="..\lib\crc32.c">
 			</File>
 			<File
-				RelativePath=".\lib\data_blob.c">
+				RelativePath="..\lib\data_blob.c">
 			</File>
 			<File
-				RelativePath=".\lib\debug.c">
+				RelativePath="..\lib\debug.c">
 			</File>
 			<File
-				RelativePath=".\lib\dmallocmsg.c">
+				RelativePath="..\lib\dmallocmsg.c">
 			</File>
 			<File
-				RelativePath=".\lib\dprintf.c">
+				RelativePath="..\lib\dprintf.c">
 			</File>
 			<File
-				RelativePath=".\lib\dummyroot.c">
+				RelativePath="..\lib\dummyroot.c">
 			</File>
 			<File
-				RelativePath=".\lib\dummysmbd.c">
+				RelativePath="..\lib\dummysmbd.c">
 			</File>
 			<File
-				RelativePath=".\lib\fsusage.c">
+				RelativePath="..\lib\fsusage.c">
 			</File>
 			<File
-				RelativePath=".\lib\gencache.c">
+				RelativePath="..\lib\gencache.c">
 			</File>
 			<File
-				RelativePath=".\lib\genrand.c">
+				RelativePath="..\lib\genrand.c">
 			</File>
 			<File
-				RelativePath=".\lib\getsmbpass.c">
+				RelativePath="..\lib\getsmbpass.c">
 			</File>
 			<File
-				RelativePath=".\lib\hmacmd5.c">
+				RelativePath="..\lib\hmacmd5.c">
 			</File>
 			<File
-				RelativePath=".\lib\iconv.c">
+				RelativePath="..\lib\iconv.c">
 			</File>
 			<File
-				RelativePath=".\lib\interface.c">
+				RelativePath="..\lib\interface.c">
 			</File>
 			<File
-				RelativePath=".\lib\interfaces.c">
+				RelativePath="..\lib\interfaces.c">
 			</File>
 			<File
-				RelativePath=".\lib\ldap_escape.c">
+				RelativePath="..\lib\ldap_escape.c">
 			</File>
 			<File
-				RelativePath=".\lib\md4.c">
+				RelativePath="..\lib\md4.c">
 			</File>
 			<File
-				RelativePath=".\lib\md5.c">
+				RelativePath="..\lib\md5.c">
 			</File>
 			<File
-				RelativePath=".\lib\messages.c">
+				RelativePath="..\lib\messages.c">
 			</File>
 			<File
-				RelativePath=".\lib\module.c">
+				RelativePath="..\lib\module.c">
 			</File>
 			<File
-				RelativePath=".\lib\ms_fnmatch.c">
+				RelativePath="..\lib\ms_fnmatch.c">
 			</File>
 			<File
-				RelativePath=".\lib\pam_errors.c">
+				RelativePath="..\lib\pam_errors.c">
 			</File>
 			<File
-				RelativePath=".\lib\pidfile.c">
+				RelativePath="..\lib\pidfile.c">
 			</File>
 			<File
-				RelativePath=".\lib\popt_common.c">
+				RelativePath="..\lib\popt_common.c">
 			</File>
 			<File
-				RelativePath=".\lib\privileges.c">
+				RelativePath="..\lib\privileges.c">
 			</File>
 			<File
-				RelativePath=".\lib\readline.c">
+				RelativePath="..\lib\readline.c">
 			</File>
 			<File
-				RelativePath=".\lib\replace.c">
+				RelativePath="..\lib\replace.c">
 			</File>
 			<File
-				RelativePath=".\lib\replace1.c">
+				RelativePath="..\lib\replace1.c">
 			</File>
 			<File
-				RelativePath=".\lib\secace.c">
+				RelativePath="..\lib\secace.c">
 			</File>
 			<File
-				RelativePath=".\lib\secacl.c">
+				RelativePath="..\lib\secacl.c">
 			</File>
 			<File
-				RelativePath=".\lib\secdesc.c">
+				RelativePath="..\lib\secdesc.c">
 			</File>
 			<File
-				RelativePath=".\lib\select.c">
+				RelativePath="..\lib\select.c">
 			</File>
 			<File
-				RelativePath=".\lib\sendfile.c">
+				RelativePath="..\lib\sendfile.c">
 			</File>
 			<File
-				RelativePath=".\lib\server_mutex.c">
+				RelativePath="..\lib\server_mutex.c">
 			</File>
 			<File
-				RelativePath=".\lib\sharesec.c">
+				RelativePath="..\lib\sharesec.c">
 			</File>
 			<File
-				RelativePath=".\lib\signal.c">
+				RelativePath="..\lib\signal.c">
 			</File>
 			<File
-				RelativePath=".\lib\smbrun.c">
+				RelativePath="..\lib\smbrun.c">
 			</File>
 			<File
-				RelativePath=".\lib\snprintf.c">
+				RelativePath="..\lib\snprintf.c">
 			</File>
 			<File
-				RelativePath=".\lib\sock_exec.c">
+				RelativePath="..\lib\sock_exec.c">
 			</File>
 			<File
-				RelativePath=".\lib\substitute.c">
+				RelativePath="..\lib\substitute.c">
 			</File>
 			<File
-				RelativePath=".\lib\sysacls.c">
+				RelativePath="..\lib\sysacls.c">
 			</File>
 			<File
-				RelativePath=".\lib\sysquotas.c">
+				RelativePath="..\lib\sysquotas.c">
 			</File>
 			<File
-				RelativePath=".\lib\system.c">
+				RelativePath="..\lib\system.c">
 			</File>
 			<File
-				RelativePath=".\lib\talloc.c">
+				RelativePath="..\lib\talloc.c">
 			</File>
 			<File
-				RelativePath=".\lib\tallocmsg.c">
+				RelativePath="..\lib\tallocmsg.c">
 			</File>
 			<File
-				RelativePath=".\lib\time.c">
+				RelativePath="..\lib\time.c">
 			</File>
 			<File
-				RelativePath=".\lib\timegm.c">
+				RelativePath="..\lib\timegm.c">
 			</File>
 			<File
-				RelativePath=".\lib\ufc.c">
+				RelativePath="..\lib\ufc.c">
 			</File>
 			<File
-				RelativePath=".\lib\username.c">
+				RelativePath="..\lib\username.c">
 			</File>
 			<File
-				RelativePath=".\lib\util.c">
+				RelativePath="..\lib\util.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_file.c">
+				RelativePath="..\lib\util_file.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_pw.c">
+				RelativePath="..\lib\util_pw.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_seaccess.c">
+				RelativePath="..\lib\util_seaccess.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_sec.c">
+				RelativePath="..\lib\util_sec.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_sid.c">
+				RelativePath="..\lib\util_sid.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_sock.c">
+				RelativePath="..\lib\util_sock.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_str.c">
+				RelativePath="..\lib\util_str.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_unistr.c">
+				RelativePath="..\lib\util_unistr.c">
 			</File>
 			<File
-				RelativePath=".\lib\util_uuid.c">
+				RelativePath="..\lib\util_uuid.c">
 			</File>
 			<File
-				RelativePath=".\lib\version.c">
+				RelativePath="..\lib\version.c">
 			</File>
 			<File
-				RelativePath=".\lib\wins_srv.c">
+				RelativePath="..\lib\wins_srv.c">
 			</File>
 			<File
-				RelativePath=".\lib\xfile.c">
+				RelativePath="..\lib\xfile.c">
 			</File>
 		</Filter>
 		<Filter
 			Name="tdb"
 			Filter="">
 			<File
-				RelativePath=".\tdb\spinlock.c">
+				RelativePath="..\tdb\spinlock.c">
 			</File>
 			<File
-				RelativePath=".\tdb\spinlock.h">
+				RelativePath="..\tdb\spinlock.h">
 			</File>
 			<File
-				RelativePath=".\tdb\tdb.c">
+				RelativePath="..\tdb\tdb.c">
 			</File>
 			<File
-				RelativePath=".\tdb\tdb.h">
+				RelativePath="..\tdb\tdb.h">
 			</File>
 			<File
-				RelativePath=".\tdb\tdbtool.c">
+				RelativePath="..\tdb\tdbtool.c">
 			</File>
 			<File
-				RelativePath=".\tdb\tdbutil.c">
+				RelativePath="..\tdb\tdbutil.c">
 			</File>
 			<File
-				RelativePath=".\tdb\tdbutil.h">
+				RelativePath="..\tdb\tdbutil.h">
 			</File>
 		</Filter>
 		<Filter
 			Name="rpc_client"
 			Filter="">
 			<File
-				RelativePath=".\rpc_client\cli_dfs.c">
+				RelativePath="..\rpc_client\cli_dfs.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_ds.c">
+				RelativePath="..\rpc_client\cli_ds.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_echo.c">
+				RelativePath="..\rpc_client\cli_echo.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_lsarpc.c">
+				RelativePath="..\rpc_client\cli_lsarpc.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_netlogon.c">
+				RelativePath="..\rpc_client\cli_netlogon.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_pipe.c">
+				RelativePath="..\rpc_client\cli_pipe.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_reg.c">
+				RelativePath="..\rpc_client\cli_reg.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_samr.c">
+				RelativePath="..\rpc_client\cli_samr.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_shutdown.c">
+				RelativePath="..\rpc_client\cli_shutdown.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_spoolss_notify.c">
+				RelativePath="..\rpc_client\cli_spoolss_notify.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_srvsvc.c">
+				RelativePath="..\rpc_client\cli_srvsvc.c">
 			</File>
 			<File
-				RelativePath=".\rpc_client\cli_wkssvc.c">
+				RelativePath="..\rpc_client\cli_wkssvc.c">
 			</File>
 		</Filter>
 		<Filter
 			Name="param"
 			Filter="">
 			<File
-				RelativePath=".\param\loadparm.c">
+				RelativePath="..\param\loadparm.c">
 			</File>
 			<File
-				RelativePath=".\param\params.c">
+				RelativePath="..\param\params.c">
 			</File>
 		</Filter>
 		<Filter
 			Name="rpc_parse"
 			Filter="">
 			<File
-				RelativePath=".\rpc_parse\parse_dfs.c">
+				RelativePath="..\rpc_parse\parse_dfs.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_ds.c">
+				RelativePath="..\rpc_parse\parse_ds.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_echo.c">
+				RelativePath="..\rpc_parse\parse_echo.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_lsa.c">
+				RelativePath="..\rpc_parse\parse_lsa.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_misc.c">
+				RelativePath="..\rpc_parse\parse_misc.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_net.c">
+				RelativePath="..\rpc_parse\parse_net.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_prs.c">
+				RelativePath="..\rpc_parse\parse_prs.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_reg.c">
+				RelativePath="..\rpc_parse\parse_reg.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_rpc.c">
+				RelativePath="..\rpc_parse\parse_rpc.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_sec.c">
+				RelativePath="..\rpc_parse\parse_sec.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_shutdown.c">
+				RelativePath="..\rpc_parse\parse_shutdown.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_srv.c">
+				RelativePath="..\rpc_parse\parse_srv.c">
 			</File>
 			<File
-				RelativePath=".\rpc_parse\parse_wks.c">
+				RelativePath="..\rpc_parse\parse_wks.c">
 			</File>
 		</Filter>
 		<Filter
 			Name="intl"
 			Filter="">
 			<File
-				RelativePath=".\intl\lang_tdb.c">
+				RelativePath="..\intl\lang_tdb.c">
 			</File>
 		</Filter>
 		<Filter
@@ -821,7 +821,7 @@
 			Name="libads"
 			Filter="">
 			<File
-				RelativePath=".\libads\ads_status.c">
+				RelativePath="..\libads\ads_status.c">
 			</File>
 		</Filter>
 		<Filter
@@ -832,14 +832,14 @@
 			Name="passdb"
 			Filter="">
 			<File
-				RelativePath=".\passdb\machine_sid.c">
+				RelativePath="..\passdb\machine_sid.c">
 			</File>
 			<File
-				RelativePath=".\passdb\secrets.c">
+				RelativePath="..\passdb\secrets.c">
 			</File>
 		</Filter>
 		<File
-			RelativePath=".\dynconfig.c">
+			RelativePath="..\dynconfig.c">
 		</File>
 	</Files>
 	<Globals>

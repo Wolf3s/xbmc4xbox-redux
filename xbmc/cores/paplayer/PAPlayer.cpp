@@ -30,7 +30,9 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationVolumeHandling.h"
+#ifndef __XBOX_360__
 #include "karaoke/CdgParser.h"
+#endif
 #include "FileItem.h"
 #include "cores/AudioEngine/Engines/IDirectSoundRenderer.h"
 

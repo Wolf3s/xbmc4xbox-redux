@@ -11,7 +11,11 @@
 #include <boost/move/unique_ptr.hpp>
 #include <string>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 namespace IMAGE_FILES
 {
@@ -27,10 +31,17 @@ class ISpecialImageFileLoader
 {
 public:
   virtual bool CanLoad(const std::string& specialType) const = 0;
-  virtual boost::movelib::unique_ptr<CTexture> Load(const std::string& specialType,
+#ifdef __XBOX_360__
+  virtual boost::movelib::unique_ptr<CTextureD3D9> Load(const std::string& specialType,
                                          const std::string& filePath,
                                          unsigned int preferredWidth,
                                          unsigned int preferredHeight) const = 0;
+#else
+  virtual boost::movelib::unique_ptr<CTextureD3D8> Load(const std::string& specialType,
+                                         const std::string& filePath,
+                                         unsigned int preferredWidth,
+                                         unsigned int preferredHeight) const = 0;
+#endif
   virtual ~ISpecialImageFileLoader() {}
 };
 

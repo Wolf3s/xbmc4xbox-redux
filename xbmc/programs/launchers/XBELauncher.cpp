@@ -21,7 +21,11 @@
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/xbeheader.h"
+#else
 #include "platform/xbox/xbeheader.h"
+#endif
 
 using namespace LAUNCHERS;
 

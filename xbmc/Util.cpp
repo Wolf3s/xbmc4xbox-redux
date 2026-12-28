@@ -46,7 +46,11 @@
 #include "PlayListPlayer.h"
 #include "PartyModeManager.h"
 #ifdef HAS_VIDEO_PLAYBACK
-#include "cores/VideoRenderers/RenderManager.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/Xbox360RenderManager.h"
+#else
+#include "cores/VideoRenderers/XboxRenderManager.h"
+#endif
 #endif
 #include "interfaces/python/XBPython.h"
 #include "profiles/ProfileManager.h"
@@ -66,7 +70,11 @@
 #include "network/Network.h"
 #include "GUIPassword.h"
 #include "music/MusicInfoLoader.h"
+#ifdef __XBOX_360__
+#include "XB360VideoConfig.h"
+#else
 #include "XBVideoConfig.h"
+#endif
 #include "music/tags/MusicInfoTag.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
@@ -95,7 +103,18 @@
 #include "video/VideoInfoTag.h"
 #include "programs/launchers/ProgramLauncher.h"
 
+#ifdef __XBOX_360__
+#include "AtgResource.h"
+#else
 #include "xbresource.h"
+#endif
+#ifdef __XBOX_360__
+#include "platform/xbox360/Undocumented.h"
+#include "platform/xbox360/storage/IoSupport.h"
+#include "platform/xbox360/utils/FanController.h"
+#include "platform/xbox360/utils/FilterFlickerPatch.h"
+#include "platform/xbox360/xbeheader.h"
+#else
 #include "platform/xbox/Undocumented.h"
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
 #include "platform/xbox/storage/IoSupport.h"
@@ -103,6 +122,7 @@
 #include "platform/xbox/utils/FilterFlickerPatch.h"
 #include "platform/xbox/utils/LED.h"
 #include "platform/xbox/xbeheader.h"
+#endif
 
 #include <boost/array.hpp>
 

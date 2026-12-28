@@ -33,7 +33,9 @@
 #include "utils/log.h"
 #include "video/VideoDatabase.h"
 
+#ifndef __XBOX_360__
 #include "XBAudioConfig.h"
+#endif
 
 #include <memory>
 #include <string>
@@ -270,12 +272,14 @@ void CGUIDialogAudioSettings::InitializeSettings()
   boost::shared_ptr<CSettingBool> settingOutputToAllSpeakers = AddToggle(groupAudio, SETTING_AUDIO_OUTPUT_TO_ALL_SPEAKERS, 252, SettingLevel::Basic, videoSettings.m_OutputToAllSpeakers);
   settingOutputToAllSpeakers->SetDependencies(depsAudioOutputPassthroughDisabled);
 
+#ifndef __XBOX_360__
   // audio digital/analog setting
   if (g_audioConfig.HasDigitalOutput())
   {
     m_passthrough = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH);
     AddToggle(groupAudio, SETTING_AUDIO_PASSTHROUGH, 348, SettingLevel::Basic, m_passthrough);
   }
+#endif
 
   // subtitle stream setting
   AddButton(groupSaveAsDefault, SETTING_AUDIO_MAKE_DEFAULT, 12376, SettingLevel::Basic);

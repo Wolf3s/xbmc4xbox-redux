@@ -570,7 +570,11 @@ void setup_logging(const char *pname, BOOL interactive)
 	/* reset to allow multiple setup calls, going from interactive to
 	   non-interactive */
 	stdout_logging = False;
+#ifdef __XBOX_360__
+	if (dbf && dbf != x_stdout) {
+#else
 	if (dbf) {
+#endif
 		x_fflush(dbf);
 		(void) x_fclose(dbf);
 	}
@@ -593,7 +597,8 @@ void setup_logging(const char *pname, BOOL interactive)
 		/* for old systems that have no facility codes. */
 #ifdef _XBOX
 		OutputDebugString("Todo: setup_logging, openlog()\n");
-#elif
+		#pragma message ("Todo: setup_logging, openlog()\n")
+#else
 		openlog( pname, LOG_PID );
 #endif
 #endif
@@ -858,11 +863,17 @@ void check_log_size( void )
 
 static void bufr_print( void )
 {
+#ifdef __XBOX_360__
+	format_bufr[format_pos-1] = '\0';
+	if (smbLogCallback) smbLogCallback(format_bufr);
+	format_pos = 0;
+#else
 	format_bufr[format_pos] = '\0';
 	(void)Debug1( "%s", format_bufr );
 	format_pos = 0;
 #ifdef _XBOX
 	if (smbLogCallback) smbLogCallback(format_bufr);
+#endif
 #endif
 }
 

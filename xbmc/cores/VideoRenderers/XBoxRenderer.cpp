@@ -18,7 +18,12 @@
  *
  */
 
+#ifdef __XBOX_360__
+#include "XBox360Renderer.h"
+#else
 #include "XBoxRenderer.h"
+#endif
+
 
 #include "GUIInfoManager.h"
 #include "ServiceBroker.h"

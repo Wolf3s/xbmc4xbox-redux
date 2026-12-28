@@ -11,6 +11,22 @@
 #include <stdint.h>
 #include <string>
 
+#ifdef __XBOX_360__
+enum RESOLUTION
+{
+  RES_INVALID        = -1,
+  RES_HDTV_1080i     =  0,
+  RES_HDTV_720p      =  1,
+  RES_HDTV_720p_60hz =  2,
+  RES_HDTV_480p_4x3  =  3,
+  RES_HDTV_480p_16x9 =  4,
+  RES_NTSC_4x3       =  5,
+  RES_NTSC_16x9      =  6,
+  RES_PAL_4x3        =  7,
+  RES_PAL_16x9       =  8,
+  RES_AUTORES        = 9,
+};
+#else
 enum RESOLUTION
 {
   RES_INVALID        = -1,
@@ -24,8 +40,9 @@ enum RESOLUTION
   RES_PAL_16x9       =  7,
   RES_PAL60_4x3      =  8,
   RES_PAL60_16x9     =  9,
-  RES_AUTORES        = 10
+  RES_AUTORES        = 10,
 };
+#endif
 
 struct OVERSCAN
 {

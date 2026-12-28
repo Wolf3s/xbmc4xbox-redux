@@ -13,7 +13,11 @@
 \brief
 */
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h" // int64_t
+#else
 #include "platform/xbox/PlatformDefs.h" // int64_t
+#endif
 
 #include <map>
 #include <boost/move/unique_ptr.hpp>

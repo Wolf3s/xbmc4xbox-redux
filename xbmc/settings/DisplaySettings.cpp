@@ -9,7 +9,11 @@
 #include "DisplaySettings.h"
 
 #include "ServiceBroker.h"
+#ifdef __XBOX_360__
+#include "XB360VideoConfig.h"
+#else
 #include "XBVideoConfig.h"
+#endif
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/LocalizeStrings.h"
@@ -221,9 +225,11 @@ bool CDisplaySettings::OnSettingChanging(const boost::shared_ptr<const CSetting>
       case VIDEO_NORMAL:
         g_videoConfig.SetNormal();
         break;
+#ifndef __XBOX_360__
       case VIDEO_LETTERBOX:
         g_videoConfig.SetLetterbox(true);
         break;
+#endif
       case VIDEO_WIDESCREEN:
         g_videoConfig.SetWidescreen(true);
         break;
@@ -408,7 +414,9 @@ void CDisplaySettings::SettingOptionsFramerateconversionsFiller(const SettingCon
 {
   list.push_back(IntegerSettingOption(g_localizeStrings.Get(13340), FRAME_RATE_LEAVE_AS_IS));
   list.push_back(IntegerSettingOption(g_videoConfig.HasPAL() ? g_localizeStrings.Get(38716) : g_localizeStrings.Get(38717), FRAME_RATE_CONVERT));
+#ifndef __XBOX_360__
   if (g_videoConfig.HasPAL() && g_videoConfig.HasPAL60())
     list.push_back(IntegerSettingOption(g_localizeStrings.Get(38718), FRAME_RATE_USE_PAL60));
+#endif
 }
 

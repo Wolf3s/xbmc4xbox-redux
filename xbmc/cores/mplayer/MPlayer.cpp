@@ -6,12 +6,20 @@
 #include "dialogs/GUIDialogCache.h"
 #include "Util.h"
 #include "filesystem/SmbFile.h"
+#ifdef __XBOX_360__
+#include "XB360VideoConfig.h"
+#else
 #include "XBAudioConfig.h"
 #include "XBVideoConfig.h"
+#endif
 #include "utils/LangCodeExpander.h"
 #include "video/VideoDatabase.h"
 #include "GUIInfoManager.h"
-#include "cores/VideoRenderers/RenderManager.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/Xbox360RenderManager.h"
+#else
+#include "cores/VideoRenderers/XboxRenderManager.h"
+#endif
 #include "cores/DllLoader/exports/emu_registry.h"
 #include "commons/Exception.h"
 #include "input/actions/Action.h"
@@ -928,7 +936,7 @@ bool CMPlayer::OpenFile(const CFileItem& file, const CPlayerOptions& initoptions
     {
       options.SetFlipBiDiCharset(strCharset);
     }
-
+#ifndef __XBOX_360__
     bool bSupportsAC3Out = g_audioConfig.GetAC3Enabled();
     bool bSupportsDTSOut = g_audioConfig.GetDTSEnabled();
 
@@ -956,6 +964,7 @@ bool CMPlayer::OpenFile(const CFileItem& file, const CPlayerOptions& initoptions
           options.SetLimitedHWAC3(true); //Will limit hwac3 to not kick in on 2.0 channel streams
       }
     }
+#endif
 
     // Volume amplification has been replaced with dynamic range compression
     // TODO DRC Remove this code once we've stabilised the DRC.
@@ -1246,11 +1255,13 @@ bool CMPlayer::OpenFile(const CFileItem& file, const CPlayerOptions& initoptions
     SetSubtitleVisible(CMediaSettings::GetInstance().GetCurrentVideoSettings().m_SubtitleOn);
     SetAVDelay(CMediaSettings::GetInstance().GetCurrentVideoSettings().m_AudioDelay);
 
+#ifndef __XBOX_360__
     if (CMediaSettings::GetInstance().GetCurrentVideoSettings().m_AudioStream < -1)
     { // check + fix up the stereo/left/right setting
       bool bAudioOnAllSpeakers = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH) && ((CMediaSettings::GetInstance().GetCurrentVideoSettings().m_OutputToAllSpeakers && HasVideo()) || (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("musicplayer.outputtoallspeakers") && !HasVideo()));
       xbox_audio_switch_channel(-1 - CMediaSettings::GetInstance().GetCurrentVideoSettings().m_AudioStream, bAudioOnAllSpeakers);
     }
+#endif
     bIsVideo = HasVideo();
     bIsAudio = HasAudio();
 

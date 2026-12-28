@@ -24,9 +24,15 @@
 #include "URL.h"
 #include "filesystem/DirectoryCache.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/filesystem/IDevice.h"
+#include "platform/xbox360/filesystem/IFileSystem.h"
+#include "platform/xbox360/filesystem/MemoryUnitManager.h"
+#else
 #include "platform/xbox/filesystem/IDevice.h"
 #include "platform/xbox/filesystem/IFileSystem.h"
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
+#endif
 
 using namespace XFILE;
 

@@ -22,8 +22,12 @@
 #include "utils/log.h"
 #include "threads/SingleLock.h"
 #include "DVDAudio.h"
+#ifdef __XBOX_360__
+#include "cores/AudioEngine/Engines/XAudio2Sound.h"
+#else
 #include "cores/AudioEngine/Engines/AsyncDirectSound.h"
 #include "cores/AudioEngine/Engines/Ac97DirectSound.h"
+#endif
 #include "DVDClock.h"
 #include "DVDCodecs/DVDCodecs.h"
 #include "DVDPlayerAudio.h"
@@ -174,10 +178,17 @@ bool CDVDAudio::Create(const DVDAudioFrame &audioframe, AVCodecID codec)
     codecstring = "PCM";
 
   // we don't allow resampling now, there is a bug in sscc that causes it to return the wrong chunklen.
+#ifdef __XBOX_360__
+  if( audioframe.passthrough )
+    m_pAudioDecoder = new CXAudio2Sound(m_pCallback, audioframe.channels, audioframe.sample_rate, audioframe.bits_per_sample, true); // true = resample, 128 buffers
+  else
+    m_pAudioDecoder = new CXAudio2Sound(m_pCallback, audioframe.channels, audioframe.sample_rate, audioframe.bits_per_sample, codecstring);
+#else
   if( audioframe.passthrough )
     m_pAudioDecoder = new CAc97DirectSound(m_pCallback, audioframe.channels, audioframe.sample_rate, audioframe.bits_per_sample, true); // true = resample, 128 buffers
   else
     m_pAudioDecoder = new CASyncDirectSound(m_pCallback, audioframe.channels, audioframe.sample_rate, audioframe.bits_per_sample, codecstring);
+#endif
 
   if (!m_pAudioDecoder) return false;
 

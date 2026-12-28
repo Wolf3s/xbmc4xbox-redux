@@ -201,6 +201,17 @@ NPT_fsopen_utf8(const char* path, const char* mode, int sh_flags)
     NPT_WIN32_USE_CHAR_CONVERSION;
     return _fsopen(path, mode, sh_flags);
 }
+
+#ifdef __XBOX_360__
+/*----------------------------------------------------------------------
+|   NPT_fopen_utf8
++---------------------------------------------------------------------*/
+FILE*
+NPT_fopen_utf8(const char* path, const char* mode)
+{
+    return fopen(path, mode);
+}
+#endif
 #else
 #include <sys/stat.h>
 #include <direct.h>

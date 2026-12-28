@@ -19,7 +19,11 @@
 */
 #include "system.h"
 #include "utils/log.h"
-#include "cores/VideoRenderers/RenderManager.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/Xbox360RenderManager.h"
+#else
+#include "cores/VideoRenderers/XboxRenderManager.h"
+#endif
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 

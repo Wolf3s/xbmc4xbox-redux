@@ -67,8 +67,13 @@ public:
   CGraphicContext(void);
   virtual ~CGraphicContext(void);
 
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 Get3DDevice() { return m_pd3dDevice; }
+  void SetD3DDevice(LPDIRECT3DDEVICE9 p3dDevice);
+#else
   LPDIRECT3DDEVICE8 Get3DDevice() { return m_pd3dDevice; }
   void SetD3DDevice(LPDIRECT3DDEVICE8 p3dDevice);
+#endif
   //  void         GetD3DParameters(D3DPRESENT_PARAMETERS &params);
   void SetD3DParameters(D3DPRESENT_PARAMETERS *p3dParams);
   int GetBackbufferCount() const { return (m_pd3dParams)?m_pd3dParams->BackBufferCount:0; }
@@ -78,7 +83,9 @@ public:
   DWORD GetNewID();
   const std::string& GetMediaDir() const { return m_strMediaDir; }
   void SetMediaDir(const std::string& strMediaDir);
+#ifndef __XBOX_360__
   bool IsWidescreen() const { return m_bWidescreen; }
+#endif
   bool SetViewPort(float fx, float fy , float fwidth, float fheight, bool intersectPrevious = false);
   void RestoreViewPort();
 
@@ -216,17 +223,32 @@ public:
   CRect GenerateAABB(const CRect &rect) const;
 
   int GetMaxTextureSize() const { return m_maxTextureSize; };
+
+#ifdef __XBOX_360__
+  D3DXMATRIX GetFinalMatrix() { return m_matFinal; }
+#endif
 protected:
   void SetFullScreenViewWindow(RESOLUTION &res);
 
+#ifdef __XBOX_360__
+  LPDIRECT3DDEVICE9 m_pd3dDevice;
+#else
   LPDIRECT3DDEVICE8 m_pd3dDevice;
+#endif
   D3DPRESENT_PARAMETERS* m_pd3dParams;
+#ifdef __XBOX_360__
+  std::stack<D3DVIEWPORT9*> m_viewStack;
+  D3DStateBlock *m_stateBlock;
+#else
   std::stack<D3DVIEWPORT8*> m_viewStack;
   DWORD m_stateBlock;
+#endif
   int m_iScreenHeight;
   int m_iScreenWidth;
   int m_iBackBufferCount;
+#ifndef __XBOX_360__
   bool m_bWidescreen;
+#endif
   std::string m_strMediaDir;
   CRect m_videoRect;
   bool m_bFullScreenVideo;
@@ -261,6 +283,9 @@ private:
   CRect m_scissors;
 
   int m_maxTextureSize;
+#ifdef __XBOX_360__
+  D3DXMATRIX m_matFinal;
+#endif
 };
 
 #endif

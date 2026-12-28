@@ -30,8 +30,9 @@ ftruncate for operating systems that don't have it
  int ftruncate(int f,SMB_OFF_T l)
 {
 #ifdef _XBOX
-        OutputDebugString("ftruncate is not supported\n");
-        return -1;
+	OutputDebugString("ftruncate is not supported\n");
+	#pragma message (__FUNCTION__, "is not supported")
+    return -1;
 #elif HAVE_CHSIZE
 	return chsize(f,l);
 #else

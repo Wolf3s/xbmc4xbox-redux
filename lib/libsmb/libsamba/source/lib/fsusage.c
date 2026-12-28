@@ -47,6 +47,35 @@ static SMB_BIG_UINT adjust_blocks(SMB_BIG_UINT blocks, SMB_BIG_UINT fromsize, SM
 */
 int sys_fsusage(const char *path, SMB_BIG_UINT *dfree, SMB_BIG_UINT *dsize)
 {
+#ifdef __XBOX_360__ // TODO XBMC: Test this on OG Xbox too
+	char* cwd;
+	char* c;
+	ULARGE_INTEGER m_FreeBytesAvailable;
+	ULARGE_INTEGER m_TotalNumberOfBytes;
+	ULARGE_INTEGER m_TotalNumberOfFreeBytes;
+
+
+	if (!strstr(path, ":")) 
+		cwd = smb_getcwd(NULL, 1024);
+	else 
+		cwd = strdup(path);  // since it's const
+
+	c = strtok(cwd, ":");
+	strncat(c, ":\\", 3);		
+
+	m_FreeBytesAvailable.QuadPart = 0;
+	m_TotalNumberOfBytes.QuadPart =0;
+	m_TotalNumberOfFreeBytes.QuadPart=0;
+	
+	GetDiskFreeSpaceEx(c,&m_FreeBytesAvailable,&m_TotalNumberOfBytes,&m_TotalNumberOfFreeBytes);
+
+	*dfree = m_FreeBytesAvailable.QuadPart/512;
+	*dsize = m_TotalNumberOfBytes.QuadPart/512;
+
+	free(cwd);
+
+	return 0;
+#endif
 #ifdef STAT_STATFS3_OSF1
 #define CONVERT_BLOCKS(B) adjust_blocks ((SMB_BIG_UINT)(B), (SMB_BIG_UINT)fsd.f_fsize, (SMB_BIG_UINT)512)
 	struct statfs fsd;

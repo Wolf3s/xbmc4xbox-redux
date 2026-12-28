@@ -61,16 +61,26 @@ bool CZipManager::GetZipList(const CURL& url, std::vector<SZipEntry>& items)
   }
 
   unsigned int hdr;
+#ifdef __XBOX_360__
+  if (mFile.Read(&hdr, 4)!=4 || (Endian_SwapBE32(hdr) != ZIP_LOCAL_HEADER &&
+                                 Endian_SwapBE32(hdr) != ZIP_DATA_RECORD_HEADER &&
+                                 Endian_SwapBE32(hdr) != ZIP_SPLIT_ARCHIVE_HEADER))
+#else
   if (mFile.Read(&hdr, 4)!=4 || (Endian_SwapLE32(hdr) != ZIP_LOCAL_HEADER &&
                                  Endian_SwapLE32(hdr) != ZIP_DATA_RECORD_HEADER &&
                                  Endian_SwapLE32(hdr) != ZIP_SPLIT_ARCHIVE_HEADER))
+#endif
   {
     CLog::Log(LOGDEBUG,"ZipManager: not a zip file!");
     mFile.Close();
     return false;
   }
 
+#ifdef __XBOX_360__
+  if (Endian_SwapBE32(hdr) == ZIP_SPLIT_ARCHIVE_HEADER)
+#else
   if (Endian_SwapLE32(hdr) == ZIP_SPLIT_ARCHIVE_HEADER)
+#endif
     CLog::Log(LOGWARNING, "ZIP split archive header found. Trying to process as a single archive..");
 
   // push date for update detection
@@ -107,8 +117,12 @@ bool CZipManager::GetZipList(const CURL& url, std::vector<SZipEntry>& items)
       return false;
     for (int i=blockSize-1; !found && (i >= 0); i--)
     {
+#ifdef __XBOX_360__
+      if (Endian_SwapBE32(ReadUnaligned<uint32_t>(&buffer[0] + i)) == ZIP_END_CENTRAL_HEADER)
+#else
       if (Endian_SwapLE32(ReadUnaligned<uint32_t>(&buffer[0] + i)) == ZIP_END_CENTRAL_HEADER)
-      {
+#endif
+	  {
         // Set current position to start of end of central directory
         mFile.Seek(fileSize-ECDREC_SIZE+1-(blockSize*nb)+i,SEEK_SET);
         found = true;
@@ -124,8 +138,12 @@ bool CZipManager::GetZipList(const CURL& url, std::vector<SZipEntry>& items)
       return false;
     for (int i=extraBlockSize-1; !found && (i >= 0); i--)
     {
+#ifdef __XBOX_360__
+      if (Endian_SwapBE32(ReadUnaligned<uint32_t>(&buffer[0] + i)) == ZIP_END_CENTRAL_HEADER)
+#else
       if (Endian_SwapLE32(ReadUnaligned<uint32_t>(&buffer[0] + i)) == ZIP_END_CENTRAL_HEADER)
-      {
+#endif
+	  {
         // Set current position to start of end of central directory
         mFile.Seek(fileSize-ECDREC_SIZE+1-searchSize+i,SEEK_SET);
         found = true;
@@ -147,11 +165,19 @@ bool CZipManager::GetZipList(const CURL& url, std::vector<SZipEntry>& items)
   mFile.Seek(12,SEEK_CUR);
   if (mFile.Read(&cdirSize, 4) != 4)
     return false;
+#ifdef __XBOX_360__
+  cdirSize = Endian_SwapBE32(cdirSize);
+#else
   cdirSize = Endian_SwapLE32(cdirSize);
+#endif
   // Get Offset of start of central directory with respect to the starting disk number
   if (mFile.Read(&cdirOffset, 4) != 4)
     return false;
+#ifdef __XBOX_360__
+  cdirOffset = Endian_SwapBE32(cdirOffset);
+#else
   cdirOffset = Endian_SwapLE32(cdirOffset);
+#endif
 
   // Go to the start of central directory
   mFile.Seek(cdirOffset,SEEK_SET);
@@ -203,7 +229,11 @@ bool CZipManager::GetZipList(const CURL& url, std::vector<SZipEntry>& items)
     mFile.Seek(ze.lhdrOffset+28,SEEK_SET);
     if (mFile.Read(&(ze.elength), 2) != 2)
       return false;
+#ifdef __XBOX_360__
+    ze.elength = Endian_SwapBE16(ze.elength);
+#else
     ze.elength = Endian_SwapLE16(ze.elength);
+#endif
 
     // Compressed data offset = local header offset + size of local header + filename length + local file header extra field length
     ze.offset = ze.lhdrOffset + LHDR_SIZE + ze.flength + ze.elength;
@@ -270,6 +300,19 @@ bool CZipManager::ExtractArchive(const CURL& archive, const std::string& strPath
 // Read local file header
 void CZipManager::readHeader(const char* buffer, SZipEntry& info)
 {
+#ifdef __XBOX_360__
+  info.header = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer));
+  info.version = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 4));
+  info.flags = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 6));
+  info.method = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 8));
+  info.mod_time = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 10));
+  info.mod_date = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 12));
+  info.crc32 = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 14));
+  info.csize = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 18));
+  info.usize = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 22));
+  info.flength = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 26));
+  info.elength = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 28));
+#else
   info.header = Endian_SwapLE32(ReadUnaligned<uint32_t>(buffer));
   info.version = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 4));
   info.flags = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 6));
@@ -281,11 +324,29 @@ void CZipManager::readHeader(const char* buffer, SZipEntry& info)
   info.usize = Endian_SwapLE32(ReadUnaligned<uint32_t>(buffer + 22));
   info.flength = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 26));
   info.elength = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 28));
+#endif
 }
 
 // Read central file header (from central directory)
 void CZipManager::readCHeader(const char* buffer, SZipEntry& info)
 {
+#ifdef __XBOX_360__
+  info.header = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer));
+  // Skip version made by
+  info.version = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 6));
+  info.flags = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 8));
+  info.method = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 10));
+  info.mod_time = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 12));
+  info.mod_date = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 14));
+  info.crc32 = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 16));
+  info.csize = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 20));
+  info.usize = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 24));
+  info.flength = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 28));
+  info.eclength = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 30));
+  info.clength = Endian_SwapBE16(ReadUnaligned<uint16_t>(buffer + 32));
+  // Skip disk number start, internal/external file attributes
+  info.lhdrOffset = Endian_SwapBE32(ReadUnaligned<uint32_t>(buffer + 42));
+#else
   info.header = Endian_SwapLE32(ReadUnaligned<uint32_t>(buffer));
   // Skip version made by
   info.version = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 6));
@@ -301,6 +362,7 @@ void CZipManager::readCHeader(const char* buffer, SZipEntry& info)
   info.clength = Endian_SwapLE16(ReadUnaligned<uint16_t>(buffer + 32));
   // Skip disk number start, internal/external file attributes
   info.lhdrOffset = Endian_SwapLE32(ReadUnaligned<uint32_t>(buffer + 42));
+#endif
 }
 
 void CZipManager::release(const std::string& strPath)

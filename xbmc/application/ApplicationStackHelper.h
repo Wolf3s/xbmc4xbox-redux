@@ -11,7 +11,11 @@
 #include "application/IApplicationComponent.h"
 #include "threads/CriticalSection.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h" // uint64_t
+#else
 #include "platform/xbox/PlatformDefs.h" // uint64_t
+#endif
 
 #include <map>
 #include <boost/shared_ptr.hpp>

@@ -1,5 +1,5 @@
 /*
- * MHD_config.h - Hand-crafted configuration for Xbox 360 XDK
+ * MHD_config.h - Hand-crafted configuration for Xbox/Xbox 360 XDK
  *
  * This replaces the autoconf-generated MHD_config.h.
  * Included by mhd_options.h (the real upstream header).
@@ -33,9 +33,13 @@
 #define _MHD_NORETURN __declspec(noreturn)
 
 /* Define to 1 if your compiler supports __func__ */
+#ifdef __XBOX_360__
+#define HAVE___FUNC__ 1
+#else
 #define HAVE___FUNC__ 0
+#endif
 
-/* bool type - Xbox 360 XDK compiler (VS 2005 era) doesn't have stdbool.h in C mode */
+/* bool type - Xbox/Xbox 360 XDK compiler (VS 2003/2005 era) doesn't have stdbool.h in C mode */
 #ifndef __cplusplus
 #ifndef bool
 #define bool int
@@ -48,20 +52,24 @@
 #define HAVE_ASSERT 1
 
 /* ================================================================ */
-/*  Xbox 360 Platform Identity                                      */
+/*  Xbox/Xbox 360 Platform Identity                                      */
 /* ================================================================ */
 
-/* The Xbox 360 XDK compiler defines _WIN32 natively.
+/* The Xbox/Xbox 360 XDK compiler defines _WIN32 natively.
  * This ensures the source takes Win32 code paths.
- * Xbox 360 provides the same Win32 API surface
+ * Xbox/Xbox 360 provides the same Win32 API surface
  * (SOCKET, closesocket, CreateThread, CRITICAL_SECTION, etc.) */
 #ifndef _WIN32
 #define _WIN32 1
 #endif
 
+#ifdef __XBOX_360__
 /* Xbox 360 is big-endian PowerPC */
-#define WORDS_BIGENDIAN 0
-
+#define WORDS_BIGENDIAN 1
+#else
+/* Xbox is little-endian */
+/* #undef WORDS_BIGENDIAN */
+#endif
 /* We are building a static library */
 #define BUILDING_MHD_LIB 1
 
@@ -83,10 +91,10 @@
 /* #undef MHD_POSIX_SOCKETS */
 
 /* ITC: socket pair type is defined for struct layout compatibility,
-   but Xbox 360 cannot create socket pairs (no loopback, and XNet
+   but Xbox/Xbox 360 cannot create socket pairs (no loopback, and XNet
    does not support connecting to your own IP reliably).
    HAVE_LISTEN_SHUTDOWN is defined so MHD does NOT attempt to create
-   an ITC socket pair.  Xbox 360's shutdown() on a listening socket
+   an ITC socket pair.  Xbox/Xbox 360's shutdown() on a listening socket
    returns WSAENOTCONN (error 10057) and fails to wake select(), so
    we cap the polling thread's select timeout in daemon.c instead. */
 #define _MHD_ITC_SOCKETPAIR 1
@@ -94,7 +102,7 @@
 /* #undef _MHD_ITC_PIPE */
 #define HAVE_LISTEN_SHUTDOWN 1
 
-/* No poll/epoll on Xbox 360 - select() only */
+/* No poll/epoll on Xbox/Xbox 360 - select() only */
 /* #undef HAVE_POLL */
 /* #undef HAVE_POLL_H */
 /* #undef EPOLL_SUPPORT */
@@ -156,10 +164,10 @@
 #define HAVE_TIME_H       1
 #define HAVE_MEMORY_H     1
 
-/* Xbox 360 XDK has Winsock via winsockx.h (included via xtl.h path) */
+/* Xbox/Xbox 360 XDK has Winsock via winsockx.h (included via xtl.h path) */
 #define HAVE_WINSOCK2_H   1
 
-/* NOT available on Xbox 360 */
+/* NOT available on Xbox/Xbox 360 */
 /* #undef HAVE_STDBOOL_H */
 /* #undef HAVE_INTTYPES_H */
 /* #undef HAVE_UNISTD_H */
@@ -225,7 +233,7 @@
 /*  Miscellaneous                                                    */
 /* ================================================================ */
 
-/* No IPv6 on Xbox 360 (optional, may work if XDK supports it) */
+/* No IPv6 on Xbox/Xbox 360 (optional, may work if XDK supports it) */
 /* #undef HAVE_INET6 */
 
 /* Disable auto-init (we'll call MHD init explicitly or not at all) */

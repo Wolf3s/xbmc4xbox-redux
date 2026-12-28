@@ -99,7 +99,8 @@ static void sig_hup(int sig)
 static void  killkids(void)
 {
 #ifdef _XBOX
-	OutputDebugString("Todo: killkids(void\n");
+	OutputDebugString("Todo: killkids(void) \n");
+    #pragma message ("Todo: " __FUNCTION__)
 #else if
 	if(am_parent) kill(0,SIGTERM);
 #endif //_XBOX

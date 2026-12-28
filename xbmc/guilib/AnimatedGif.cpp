@@ -91,7 +91,7 @@ CAnimatedGif::~CAnimatedGif()
   delete [] Raster;
 }
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
 // Round a number to the nearest power of 2 rounding up
 // runs pretty quickly - the only expensive op is the bsr
 // alternive would be to dec the source, round down and double the result
@@ -129,7 +129,7 @@ void CAnimatedGif::Init(int iWidth, int iHeight, int iBPP, int iLoops)
   }
   // Standard members setup
   Transparent = -1;
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   BytesPerRow = PadPow2(Width = iWidth);
 #else
   BytesPerRow = Width = iWidth;

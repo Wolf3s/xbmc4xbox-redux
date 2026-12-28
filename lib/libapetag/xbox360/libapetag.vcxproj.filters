@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\apetaglib.c" />
+    <ClCompile Include="..\file_io.c" />
+    <ClCompile Include="..\id3v2_read.c" />
+    <ClCompile Include="..\info_mac.c" />
+    <ClCompile Include="..\info_mpc.c" />
+    <ClCompile Include="..\is_tag.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\apetaglib.h" />
+    <ClInclude Include="..\file_io.h" />
+    <ClInclude Include="..\genres.h" />
+    <ClInclude Include="..\id3v2_read.h" />
+    <ClInclude Include="..\info_mac.h" />
+    <ClInclude Include="..\info_mpc.h" />
+    <ClInclude Include="..\is_tag.h" />
+  </ItemGroup>
+</Project>

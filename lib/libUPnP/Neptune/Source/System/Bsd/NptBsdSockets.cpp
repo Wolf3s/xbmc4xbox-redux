@@ -116,6 +116,25 @@ const int NPT_TCP_SERVER_SOCKET_DEFAULT_LISTEN_COUNT = 20;
 #if defined(_XBOX)
 #include "NptXboxNetwork.h"
 #define SO_ERROR    0x1007          /* unsupported */
+
+#ifdef __XBOX_360__
+#ifndef IP_MULTICAST_IF
+#define IP_MULTICAST_IF    9
+#endif
+#ifndef IP_MULTICAST_TTL
+#define IP_MULTICAST_TTL   10
+#endif
+#ifndef IP_MULTICAST_LOOP
+#define IP_MULTICAST_LOOP  11
+#endif
+#ifndef IP_ADD_MEMBERSHIP
+#define IP_ADD_MEMBERSHIP  12
+#endif
+#ifndef IP_DROP_MEMBERSHIP
+#define IP_DROP_MEMBERSHIP 13
+#endif
+
+#endif
 #else
 #include "NptWin32Network.h"
 #endif
@@ -1259,13 +1278,33 @@ NPT_BsdUdpSocket::NPT_BsdUdpSocket() :
 {
     // set default socket options
     int option = 1;
+
+#ifdef __XBOX_360__
+    // Xbox 360 XNet "patch" socket options - required on retail consoles to
+    // allow raw UDP broadcast/multicast to/from unregistered peers. Without
+    // these, sendto() returns OK but packets are filtered by XNet's secure
+    // stack and inbound datagrams from non-secure peers are dropped.
+    // Must be set BEFORE SO_BROADCAST.  Matches FreestyleDash's UdpClient
+    // which is known to work on modded retail.
+    setsockopt(m_SocketFdReference->m_SocketFd,
+               SOL_SOCKET,
+               0x5802,
+               (SocketOption)&option,
+               sizeof(option));
+    setsockopt(m_SocketFdReference->m_SocketFd,
+               SOL_SOCKET,
+               0x5801,
+               (SocketOption)&option,
+               sizeof(option));
+#endif
+
     setsockopt(m_SocketFdReference->m_SocketFd, 
                SOL_SOCKET, 
                SO_BROADCAST, 
                (SocketOption)&option, 
                sizeof(option));
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
     // set flag on the socket to allow sending of multicast
     if (!NPT_BSD_SOCKET_IS_INVALID(m_SocketFdReference->m_SocketFd)) {
         *(DWORD*)((char*)m_SocketFdReference->m_SocketFd+0xc) |= 0x02000000;
@@ -1499,6 +1538,7 @@ NPT_Result
 NPT_BsdUdpMulticastSocket::JoinGroup(const NPT_IpAddress& group,
                                      const NPT_IpAddress& iface)
 {
+    // Xbox/Xbox 360 XDK does not support IP_DROP_MEMBERSHIP via setsockopt
     return NPT_SUCCESS;
 }
 #else
@@ -1537,6 +1577,7 @@ NPT_Result
 NPT_BsdUdpMulticastSocket::LeaveGroup(const NPT_IpAddress& group,
                                       const NPT_IpAddress& iface)
 {
+    // Xbox/Xbox 360 XDK does not support IP_MULTICAST_IF via setsockopt
     return NPT_SUCCESS;
 }
 #else
@@ -1606,7 +1647,8 @@ NPT_BsdUdpMulticastSocket::SetInterface(const NPT_IpAddress& iface)
 NPT_Result
 NPT_BsdUdpMulticastSocket::SetTimeToLive(unsigned char ttl)
 {
-    return NPT_ERROR_NOT_IMPLEMENTED;
+    // Xbox/Xbox 360 XDK does not support IP_MULTICAST_TTL via setsockopt
+    return NPT_SUCCESS;
 }
 #else
 /*----------------------------------------------------------------------
@@ -1684,6 +1726,24 @@ protected:
 NPT_BsdTcpClientSocket::NPT_BsdTcpClientSocket() : 
     NPT_BsdSocket(socket(AF_INET, SOCK_STREAM, 0))
 {
+#ifdef __XBOX_360__
+    // Xbox 360 XNet "patch" socket options - required on retail consoles to
+    // allow TCP connect() to unregistered peers (e.g. DLNA/UPnP servers).
+    // Without these, the TCP handshake never completes because XNet-secure
+    // drops SYN to peers that aren't part of an XLive secure session.
+    // Same two options FreestyleDash uses for UDP broadcast.
+    int option = 1;
+    setsockopt(m_SocketFdReference->m_SocketFd,
+               SOL_SOCKET,
+               0x5802,
+               (SocketOption)&option,
+               sizeof(option));
+    setsockopt(m_SocketFdReference->m_SocketFd,
+               SOL_SOCKET,
+               0x5801,
+               (SocketOption)&option,
+               sizeof(option));
+#endif
 }
 
 /*----------------------------------------------------------------------

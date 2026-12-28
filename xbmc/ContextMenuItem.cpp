@@ -11,7 +11,11 @@
 #include "FileItem.h"
 #include "GUIInfoManager.h"
 #include "application/ApplicationComponents.h"
+#ifdef __XBOX_360__
+#include "application/ApplicationXbox360.h"
+#else
 #include "application/ApplicationXbox.h"
+#endif
 #include "addons/AddonManager.h"
 #include "addons/IAddon.h"
 #include "guilib/GUIComponent.h"
@@ -64,12 +68,14 @@ bool CContextMenuItem::Execute(const boost::shared_ptr<CFileItem>& item) const
     return false;
 
   bool reuseLanguageInvoker = false;
+#ifndef __XBOX_360__
   if (addon->ExtraInfo().find("reuselanguageinvoker") != addon->ExtraInfo().end())
   {
     const CApplicationComponents &components = CServiceBroker::GetAppComponents();
-    const boost::shared_ptr<const CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
+	const boost::shared_ptr<const CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
     reuseLanguageInvoker = addon->ExtraInfo().find("reuselanguageinvoker")->second == "true" && appXbox->HasMemoryUpgrade();
   }
+#endif
 
 #ifdef HAS_PYTHON
   LanguageInvokerPtr invoker(new CContextItemAddonInvoker(&CServiceBroker::GetXBPython(), item));

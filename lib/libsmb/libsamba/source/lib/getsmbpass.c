@@ -101,8 +101,9 @@ static void gotintr_sig(void)
 char *getsmbpass(const char *prompt)
 {
 #ifdef _XBOX
-        OutputDebugString("getsmbpass not supported\n");
-        return "";
+    OutputDebugString("TODO: getsmbpass not supported\n");
+	#pragma message ("TODO: " __FUNCTION__ " not supported")		
+    return "";
 #else
 	FILE *in, *out;
 	int echo_off;

@@ -42,7 +42,11 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "FileItem.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "guilib/LocalizeStrings.h"
 #include "TextureDatabase.h"
 #include "threads/SingleLock.h"
@@ -113,7 +117,11 @@ void CBackgroundPicLoader::Process()
       if (m_pCallback)
       {
         unsigned int start = XbmcThreads::SystemClockMillis();
-        boost::movelib::unique_ptr<CTexture> texture = CTexture::LoadFromFile(m_strFileName, m_maxWidth, m_maxHeight, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#ifdef __XBOX_360__
+        boost::movelib::unique_ptr<CTextureD3D9> texture = CTextureD3D9::LoadFromFile(m_strFileName, m_maxWidth, m_maxHeight, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#else
+        boost::movelib::unique_ptr<CTextureD3D8> texture = CTextureD3D8::LoadFromFile(m_strFileName, m_maxWidth, m_maxHeight, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#endif
         totalTime += XbmcThreads::SystemClockMillis() - start;
         count++;
         // tell our parent
@@ -1066,7 +1074,11 @@ CSlideShowPic::DISPLAY_EFFECT CGUIWindowSlideShow::GetDisplayEffect(int iSlideNu
     return CSlideShowPic::EFFECT_NO_TIMEOUT;
 }
 
-void CGUIWindowSlideShow::OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTexture> pTexture, bool bFullSize)
+#ifdef __XBOX_360__
+void CGUIWindowSlideShow::OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTextureD3D9> pTexture, bool bFullSize)
+#else
+void CGUIWindowSlideShow::OnLoadPic(int iPic, int iSlideNumber, const std::string &strFileName, boost::movelib::unique_ptr<CTextureD3D8> pTexture, bool bFullSize)
+#endif
 {
   if (pTexture)
   {

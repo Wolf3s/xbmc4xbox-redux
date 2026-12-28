@@ -184,7 +184,7 @@ typedef long NPT_PointerLong;
 #endif
 #endif
 #define NPT_POINTER_TO_LONG(_p) ((NPT_PointerLong) (_p) )
-#if _MSC_VER >= 1400 && !defined(_WIN32_WCE)
+#if _MSC_VER >= 1400 && !defined(_WIN32_WCE) && !defined(_XBOX) // Fix from 360
 #define NPT_CONFIG_HAVE_GMTIME_S
 #define NPT_CONFIG_HAVE_LOCALTIME_S
 #define NPT_CONFIG_HAVE_FOPEN_S

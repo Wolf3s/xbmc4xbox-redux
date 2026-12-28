@@ -11,9 +11,16 @@
 #include "input/actions/Action.h"
 #include "input/keyboard/Key.h"
 
+#ifndef __XBOX_360__
 #include "XBInput.h"
+#else
+#include "AtgInput.h"
+#endif
+
+#ifndef __XBOX_360__
 #include "XBInputEx.h"
 #include "input/Keyboard.h"
+#endif
 #include "utils/DelayController.h"
 
 #include <map>
@@ -28,12 +35,14 @@ public:
   CInputManager const& operator=(CInputManager const&);
   virtual ~CInputManager();
 
+#ifndef __XBOX_360__
   /*! \brief decode an input event from remote controls.
 
    \param windowId Currently active window
    \return true if event is handled, false otherwise
   */
   bool ProcessRemote(int windowId, float frameTime);
+#endif
 
   /*! \brief decode a gamepad or joystick event, reset idle timers.
 
@@ -42,11 +51,13 @@ public:
   */
   bool ProcessGamepad(int windowId, float frameTime);
 
+#ifndef __XBOX_360__
   /*! \brief decode an input event from remote controls.
 
    \return true if event is handled, false otherwise
   */
   bool ProcessKeyboard();
+#endif
 
   /*! \brief decode an event from the event service, this can be mouse, key, joystick, reset idle
    * timers.
@@ -106,11 +117,16 @@ private:
 
   CDelayController m_ctrDpad;
 
+#ifdef __XBOX_360__
+  ATG::GAMEPAD* m_Gamepad;
+  ATG::GAMEPAD m_DefaultGamepad;
+#else
   XBGAMEPAD* m_Gamepad;
   XBGAMEPAD m_DefaultGamepad;
-
+  
   XBIR_REMOTE m_IR_Remote[4];
   XBIR_REMOTE m_DefaultIR_Remote;
 
   CKeyboard m_Keyboard;
+#endif
 };

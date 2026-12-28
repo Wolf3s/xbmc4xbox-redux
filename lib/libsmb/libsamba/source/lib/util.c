@@ -300,7 +300,11 @@ const char *tmpdir(void)
 	char *p;
 	if ((p = getenv("TMPDIR")))
 		return p;
+#ifndef __XBOX_360__
+	return "tmp";
+#else
 	return "/tmp";
+#endif
 }
 
 /****************************************************************************
@@ -395,8 +399,15 @@ const char *get_numlist(const char *p, uint32 **num, int *count)
 
 BOOL file_exist(const char *fname,SMB_STRUCT_STAT *sbuf)
 {
-	OutputDebugString("file_exist not supported\n");
-#ifndef _XBOX
+#if defined(__XBOX_360__) // TODO XODI: Refactor to the original xbox aswell.
+	SMB_STRUCT_STAT st;
+	if (!sbuf)
+		sbuf = &st;
+  
+	if (sys_stat(fname,sbuf) != 0) 
+		return(False);
+	return(S_ISREG(sbuf->st_mode));
+#elif defined(_XBOX)
 	SMB_STRUCT_STAT st;
 	if (!sbuf)
 		sbuf = &st;
@@ -404,8 +415,11 @@ BOOL file_exist(const char *fname,SMB_STRUCT_STAT *sbuf)
 	if (sys_stat(fname,sbuf) != 0) 
 		return(False);
 
-	return((S_ISREG(sbuf->st_mode)) || (S_ISFIFO(sbuf->st_mode)));
-#endif //_XBOX
+	return((S_ISREG(sbuf->st_mode)) || (S_ISFIFO(sbuf->st_mode)));	
+#else //_XBOX
+	OutputDebugString("file_exist not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return False;
 }
 
@@ -431,16 +445,33 @@ BOOL directory_exist(char *dname,SMB_STRUCT_STAT *st)
 {
 	SMB_STRUCT_STAT st2;
 	BOOL ret;
-
+#ifdef __XBOX_360__
+	DWORD att;
+#endif
 	if (!st)
 		st = &st2;
 
+#ifdef __XBOX_360__
+	att = GetFileAttributes(dname); 
+	if (att != -1) {
+		if (att & FILE_ATTRIBUTE_DIRECTORY) {
+			ret = True;
+		}
+		else {
+			errno = ENOTDIR;
+			ret = False;
+		}
+	}
+	else 
+		ret = False;
+#else
 	if (sys_stat(dname,st) != 0) 
 		return(False);
 
 	ret = S_ISDIR(st->st_mode);
 	if(!ret)
 		errno = ENOTDIR;
+#endif
 	return ret;
 }
 
@@ -1547,7 +1578,6 @@ const char *uidtoname(uid_t uid)
 
 char *gidtoname(gid_t gid)
 {
-	OutputDebugString("gidtoname not supported\n");
 #ifndef _XBOX
 	static fstring name;
 	struct group *grp;
@@ -1557,7 +1587,10 @@ char *gidtoname(gid_t gid)
 		return(grp->gr_name);
 	slprintf(name,sizeof(name) - 1, "%d",(int)gid);
 	return(name);
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("gidtoname not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return "";
 }
 
@@ -1591,7 +1624,6 @@ uid_t nametouid(const char *name)
 
 gid_t nametogid(const char *name)
 {
-	OutputDebugString("nametogid not supported\n");
 #ifndef _XBOX
 	struct group *grp;
 	char *p;
@@ -1605,7 +1637,10 @@ gid_t nametogid(const char *name)
 	if (grp)
 		return(grp->gr_gid);
 	return (gid_t)-1;
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("nametogid not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return -1;
 }
 
@@ -1990,7 +2025,6 @@ void free_namearray(name_compare_entry *name_array)
 
 BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 {
-	OutputDebugString("fcntl_lock not supported\n");
 #ifndef _XBOX
 	SMB_STRUCT_FLOCK lock;
 	int ret;
@@ -2016,7 +2050,10 @@ BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 
 	/* everything went OK */
 	DEBUG(8,("fcntl_lock: Lock call successful\n"));
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("fcntl_lock not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return True;
 }
 
@@ -2029,7 +2066,6 @@ BOOL fcntl_lock(int fd, int op, SMB_OFF_T offset, SMB_OFF_T count, int type)
 
 BOOL fcntl_getlock(int fd, SMB_OFF_T *poffset, SMB_OFF_T *pcount, int *ptype, pid_t *ppid)
 {
-	OutputDebugString("fcntl_getlock not supported\n");
 #ifndef _XBOX
 
 	SMB_STRUCT_FLOCK lock;
@@ -2062,7 +2098,10 @@ BOOL fcntl_getlock(int fd, SMB_OFF_T *poffset, SMB_OFF_T *pcount, int *ptype, pi
 	DEBUG(3,("fcntl_getlock: fd %d is returned info %d pid %u\n",
 			fd, (int)lock.l_type, (unsigned int)lock.l_pid));
 
-#endif //XBOX
+#else //XBOX
+	OutputDebugString("fcntl_getlock not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return True;
 }
 
@@ -2583,7 +2622,9 @@ char *lock_path(const char *name)
 	pstrcat(fname,"/");
 #endif //_XBOX
 	
+#ifndef _XBOX
 	pstrcat(fname,"/");
+#endif
 	pstrcat(fname,name);
 
 	return fname;

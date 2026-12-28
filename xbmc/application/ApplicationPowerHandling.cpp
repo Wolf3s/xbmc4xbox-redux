@@ -16,7 +16,11 @@
 #include "addons/gui/GUIDialogAddonSettings.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#ifdef __XBOX_360__
+#include "application/ApplicationXbox360.h"
+#else
 #include "application/ApplicationXbox.h"
+#endif
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIMessage.h"
 #include "guilib/GUIWindowManager.h"

@@ -20,7 +20,9 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 
+#ifndef __XBOX_360__
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
+#endif
 
 using namespace XFILE;
 
@@ -169,12 +171,13 @@ void CVirtualDirectory::GetSources(VECSOURCES &shares) const
 {
   shares = m_vecSources;
   // add our plug n play shares
-
+#ifndef __XBOX_360__
   if (m_allowNonLocalSources)
   {
     g_memoryUnitManager.GetMemoryUnitSources(shares);
     CUtil::AutoDetectionGetSource(shares);
   }
+#endif
 
 #ifdef HAS_OPTICAL_DRIVE
   // and update our dvd share

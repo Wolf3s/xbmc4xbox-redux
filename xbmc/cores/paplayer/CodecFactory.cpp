@@ -19,7 +19,9 @@
  */
 
 #include "system.h"
+#ifndef __XBOX_360__
 #include "XBAudioConfig.h"
+#endif
 #include "CodecFactory.h"
 #include "MP3codec.h"
 #include "OGGcodec.h"

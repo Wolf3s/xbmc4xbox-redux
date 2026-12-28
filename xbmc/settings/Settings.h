@@ -276,6 +276,7 @@ public:
   static const char* SETTING_HDD_REMOTE_PLAY_SPINDOWN_DURATION;
   static const char* SETTING_HDD_REMOTE_PLAY_SPINDOWN_DELAY;
   static const char* SETTING_HDD_SPINDOWN_TIME;
+#ifndef __XBOX_360__
   static const char* SETTING_KARAOKE_ENABLED;
   static const char* SETTING_KARAOKE_CHARSET;
   static const char* SETTING_KARAOKE_EXPORT;
@@ -284,13 +285,16 @@ public:
   static const char* SETTING_KARAOKE_PORT_TWO_VOICEMASK;
   static const char* SETTING_KARAOKE_PORT_THREE_VOICEMASK;
   static const char* SETTING_KARAOKE_PORT_FOUR_VOICEMASK;
+#endif
   static const char* SETTING_HARDDISK_AAMLEVEL;
   static const char* SETTING_HARDDISK_APMLEVEL;
+#ifndef __XBOX_360__
   static const char* SETTING_LCD_BACKLIGHT;
   static const char* SETTING_LCD_CONTRAST;
   static const char* SETTING_LCD_MODCHIP;
   static const char* SETTING_LCD_TYPE;
   static const char* SETTING_LCD_DISABLE_ON_PLAYBACK;
+#endif
   static const char* SETTING_TRAINER_SCAN;
   static const char* SETTING_NETWORK_ASSIGNMENT;
   static const char* SETTING_NETWORK_IPADDRESS;
@@ -299,8 +303,10 @@ public:
   static const char* SETTING_NETWORK_DNS;
   static const char* SETTING_NETWORK_DNS2;
   static const char* SETTING_UPDATER_CHECK;
+#ifndef __XBOX_360__
   static const char* SETTING_XBOX_LED_COLOUR;
   static const char* SETTING_XBOX_LED_DISABLE_ON_PLAYBACK;
+#endif
   static const char* SETTING_XBOX_AUTO_TEMPERATURE;
   static const char* SETTING_XBOX_FANSPEED_CONTROL;
   static const char* SETTING_XBOX_FANSPEED;

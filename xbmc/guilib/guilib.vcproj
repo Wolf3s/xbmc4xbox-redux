@@ -380,7 +380,7 @@
 				RelativePath=".\GUITexture.cpp">
 			</File>
 			<File
-				RelativePath=".\GUITextureD3D.cpp">
+				RelativePath=".\GUITextureD3D8.cpp">
 			</File>
 			<File
 				RelativePath=".\GUIToggleButtonControl.cpp">
@@ -410,10 +410,10 @@
 				RelativePath=".\LocalizeStrings.cpp">
 			</File>
 			<File
-				RelativePath=".\Texture.cpp">
+				RelativePath=".\TextureBundle.cpp">
 			</File>
 			<File
-				RelativePath=".\TextureBundle.cpp">
+				RelativePath=".\TextureD3D8.cpp">
 			</File>
 			<File
 				RelativePath=".\TextureManager.cpp">
@@ -741,7 +741,7 @@
 				RelativePath=".\GUITexture.h">
 			</File>
 			<File
-				RelativePath=".\GUITextureD3D.h">
+				RelativePath=".\GUITextureD3D8.h">
 			</File>
 			<File
 				RelativePath=".\GUIToggleButtonControl.h">
@@ -786,10 +786,10 @@
 				RelativePath=".\LocalizeStrings.h">
 			</File>
 			<File
-				RelativePath=".\Texture.h">
+				RelativePath=".\TextureBundle.h">
 			</File>
 			<File
-				RelativePath=".\TextureBundle.h">
+				RelativePath=".\TextureD3D8.h">
 			</File>
 			<File
 				RelativePath=".\TextureManager.h">

@@ -181,6 +181,7 @@ int backup_tdb(const char *old_name, const char *new_name)
 	/* make sure the new tdb has reached stable storage */
 #ifdef _XBOX
 	OutputDebugString("Todo: backup_tdb , fsync())\n");
+    #pragma message ("Todo: " __FUNCTION__)
 #elif
 	fsync(tdb_new->fd);
 #endif

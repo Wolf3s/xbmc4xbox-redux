@@ -1,4 +1,4 @@
-/*****************************************************************
+﻿/*****************************************************************
 |
 |   Platinum - Control Point
 |
@@ -429,6 +429,14 @@ PLT_CtrlPoint::Discover(const NPT_HttpUrl& url,
 
     // create socket
     NPT_UdpSocket* socket = new NPT_UdpSocket();
+
+#ifdef __XBOX_360__
+    // Xbox 360 retail XNet will not auto-bind an unbound UDP socket on the
+    // first sendto() � the packet goes out with an invalid source address
+    // and responses never route back.  Explicitly bind to ANY:0 to get a
+    // valid local (ip, ephemeral port) pair before sending.
+    socket->Bind(NPT_SocketAddress(NPT_IpAddress::Any, 0), false);
+#endif
 
     // create request
     NPT_HttpRequest* request = new NPT_HttpRequest(url, "M-SEARCH", NPT_HTTP_PROTOCOL_1_1);

@@ -25,7 +25,11 @@
 #include "threads/SingleLock.h"
 #include "utils/log.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h"
+#else
 #include "platform/xbox/PlatformDefs.h"
+#endif
 
 #include "exports/emu_kernel32.h"
 

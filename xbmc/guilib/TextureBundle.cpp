@@ -1,7 +1,11 @@
 
 
 #include "TextureBundle.h"
-#include "Texture.h"
+#ifdef __XBOX_360__
+#include "TextureD3D9.h"
+#else
+#include "TextureD3D8.h"
+#endif
 #include "windowing/GraphicContext.h"
 #include "utils/CharsetConverter.h"
 #include "liblzo/LZO1X.H"
@@ -24,7 +28,9 @@
 
 enum XPR_FLAGS
 {
+#ifndef __XBOX_360__
   XPRFLAG_PALETTE = 0x00000001,
+#endif
   XPRFLAG_ANIM = 0x00000002
 };
 
@@ -127,7 +133,7 @@ bool CTextureBundle::OpenBundle()
 
   m_TimeStamp.dwLowDateTime = m_TimeStamp.dwHighDateTime = 0;
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   if (ALIGN % XGetDiskSectorSize(strPath.substr(0, 3).c_str()))
   {
     CLog::Log(LOGWARNING, "Disk sector size is not supported, caching textures.xpr");
@@ -182,8 +188,10 @@ bool CTextureBundle::OpenBundle()
   pXPRHeader->dwMagic -= Version << 24;
   Version &= 0x0f;
 
+#ifndef __XBOX_360__ // TODO:
   if (pXPRHeader->dwMagic != XPR_MAGIC_VALUE || Version < 2)
     goto LoadError;
+#endif
 
   DWORD HeaderSize = pXPRHeader->dwHeaderSize;
   DWORD AlignedSize = (HeaderSize - 1) & ~(ALIGN - 1); // align to sector, but remove the first sector
@@ -401,7 +409,7 @@ bool CTextureBundle::LoadFile(const std::string& Filename, CAutoTexBuffer& Unpac
   // it's about 3 times faster to load in cached ram then do this than to load in wc ram. :)
   if (success)
   {
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
     // this causes xbmc to crash when swtiching back to gui from pal60, not really needed anyway as nothing should be writing to texture ram.
     //XPhysicalProtect(UnpackedBuf, m_CurFileHeader[m_LoadIdx]->second.UnpackedSize, PAGE_READWRITE | PAGE_WRITECOMBINE);
 
@@ -414,7 +422,11 @@ bool CTextureBundle::LoadFile(const std::string& Filename, CAutoTexBuffer& Unpac
   return success;
 }
 
-bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTexture, int &width, int &height)
+#ifdef __XBOX_360__
+bool CTextureBundle::LoadTexture(const std::string& Filename, CTextureD3D9** ppTexture, int &width, int &height)
+#else
+bool CTextureBundle::LoadTexture(const std::string& Filename, CTextureD3D8** ppTexture, int &width, int &height)
+#endif
 {
   DWORD ResDataOffset;
   *ppTexture = NULL;
@@ -424,15 +436,19 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
     return false;
 
   D3DTexture* pTex = (D3DTexture*)(new char[sizeof(D3DTexture) + sizeof(DWORD)]); // Why we are appending sizeof(DWORD) here? It's not like that on Kodi
+#ifndef __XBOX_360__
   D3DPalette* pPal = 0;
+#endif
   void* ResData = 0;
 
   WORD RealSize[2];
 
   enum XPR_FLAGS
   {
+#ifndef __XBOX_360__
     XPRFLAG_PALETTE = 0x00000001,
-    XPRFLAG_ANIM = 0x00000002
+#endif
+	XPRFLAG_ANIM = 0x00000002
   };
 
   BYTE* Next = UnpackedBuf;
@@ -442,12 +458,14 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
   if ((flags & XPRFLAG_ANIM) || (flags >> 16) > 1)
     goto PackedLoadError;
 
+#ifndef __XBOX_360__
   if (flags & XPRFLAG_PALETTE)
   {
     pPal = new D3DPalette;
     memcpy(pPal, Next, sizeof(D3DPalette));
     Next += sizeof(D3DPalette);
   }
+#endif
 
   memcpy(pTex, Next, sizeof(D3DTexture));
   Next += sizeof(D3DTexture);
@@ -462,13 +480,17 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
     goto PackedLoadError;
 
 #ifdef HAS_XBOX_D3D
-  *ppTexture = new CTexture(RealSize[0], RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)pTex, NULL, true);
+#ifdef __XBOX_360__
+  *ppTexture = new CTextureD3D9(RealSize[0], RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE9)pTex, true);
+#else
+  *ppTexture = new CTextureD3D8(RealSize[0], RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)pTex, NULL, true);
   (*ppTexture)->GetTextureObject()->Register(ResData);
+#endif
 #else
   GetTextureFromData(pTex, ResData, ppTexture);
   delete[] pTex;
 #endif
-#ifdef HAS_XBOX_D3D
+#if defined(HAS_XBOX_D3D) && !defined(__XBOX_360__)
   *(DWORD*)(pTex + 1) = (DWORD)(BYTE*)UnpackedBuf;
   if (pPal)
   {
@@ -492,11 +514,19 @@ bool CTextureBundle::LoadTexture(const std::string& Filename, CTexture** ppTextu
 PackedLoadError:
   CLog::Log(LOGERROR, "Error loading texture: %s: Invalid data", Filename.c_str());
   delete [] pTex;
+#ifndef __XBOX_360__
   if (pPal) delete pPal;
+#endif
   return false;
 }
-int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures,
+
+#ifdef __XBOX_360__
+int CTextureBundle::LoadAnim(const std::string& Filename, CTextureD3D9*** ppTextures,
                               int &width, int &height, int& nLoops, int** ppDelays)
+#else
+int CTextureBundle::LoadAnim(const std::string& Filename, CTextureD3D8*** ppTextures,
+                              int &width, int &height, int& nLoops, int** ppDelays)
+#endif
 {
   DWORD ResDataOffset;
   int nTextures = 0;
@@ -515,7 +545,9 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
   *pAnimInfo;
 
   D3DTexture** ppTex = 0;
+#ifndef __XBOX_360__
   D3DPalette* pPal = 0;
+#endif
   void* ResData = 0;
 
   BYTE* Next = UnpackedBuf;
@@ -529,12 +561,14 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
   Next += sizeof(AnimInfo_t);
   nLoops = pAnimInfo->nLoops;
 
+#ifndef __XBOX_360__
   if (flags & XPRFLAG_PALETTE)
   {
     pPal = new D3DPalette;
     memcpy(pPal, Next, sizeof(D3DPalette));
     Next += sizeof(D3DPalette);
   }
+#endif
 
   nTextures = flags >> 16;
   ppTex = new D3DTexture * [nTextures];
@@ -552,15 +586,23 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
   ResDataOffset = ((DWORD)(Next - UnpackedBuf) + 127) & ~127;
   ResData = UnpackedBuf + ResDataOffset;
 
-  *ppTextures = new CTexture*[nTextures];
+#ifdef __XBOX_360__
+  *ppTextures = new CTextureD3D9*[nTextures];
+#else
+  *ppTextures = new CTextureD3D8*[nTextures];
+#endif
   for (int i = 0; i < nTextures; ++i)
   {
     if ((ppTex[i]->Common & D3DCOMMON_TYPE_MASK) != D3DCOMMON_TYPE_TEXTURE)
       goto PackedAnimError;
 
 #ifdef HAS_XBOX_D3D
-    (*ppTextures)[i] = new CTexture(pAnimInfo->RealSize[0], pAnimInfo->RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)ppTex[i], NULL, true);
+#ifdef __XBOX_360__
+    (*ppTextures)[i] = new CTextureD3D9(pAnimInfo->RealSize[0], pAnimInfo->RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE9)ppTex[i], true);
+#else
+    (*ppTextures)[i] = new CTextureD3D8(pAnimInfo->RealSize[0], pAnimInfo->RealSize[1], XB_FMT_A8R8G8B8, (LPDIRECT3DTEXTURE8)ppTex[i], NULL, true);
     (*ppTextures)[i]->GetTextureObject()->Register(ResData);
+#endif
 #else
     GetTextureFromData(ppTex[i], ResData, &(*ppTextures)[i]);
 #endif
@@ -571,7 +613,7 @@ int CTextureBundle::LoadAnim(const std::string& Filename, CTexture*** ppTextures
   delete [] ppTex;
   ppTex = 0;
 
-#ifdef HAS_XBOX_D3D
+#if defined(HAS_XBOX_D3D) && !defined(__XBOX_360__)
   if (pPal)
   {
     (*ppTextures)[0]->SetPaletteObject((LPDIRECT3DPALETTE8)pPal);
@@ -593,7 +635,9 @@ PackedAnimError:
       delete [] ppTex[i];
     delete [] ppTex;
   }
+#ifndef __XBOX_360__
   if (pPal) delete pPal;
+#endif
   if (*ppDelays) delete [] *ppDelays;
   return 0;
 }

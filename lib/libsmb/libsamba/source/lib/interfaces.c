@@ -30,7 +30,11 @@
 
 */
 #ifdef _XBOX
+#include <io.h>
+#include <stdio.h>
+#include <sys/types.h>
 #include <xtl.h>
+#include <time.h>
 #else
 #include <unistd.h>
 #include <stdio.h>

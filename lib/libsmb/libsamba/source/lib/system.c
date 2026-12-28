@@ -22,6 +22,34 @@
 
 #include "includes.h"
 
+#ifdef __XBOX_360__
+
+
+/*
+ * Control structure for lowio file handles
+ */
+typedef struct {
+        intptr_t osfhnd;    /* underlying OS file HANDLE */
+        char osfile;        /* attributes of file (e.g., open in text mode?) */
+        char pipech;        /* one char buffer for handles opened on pipes */
+        int lockinitflag;
+        CRITICAL_SECTION lock;
+#ifndef _SAFECRT_IMPL
+        /* Not used in the safecrt downlevel. We do not define them, so we cannot use them accidentally */
+        char textmode : 7;     /* __IOINFO_TM_ANSI or __IOINFO_TM_UTF8 or __IOINFO_TM_UTF16LE */
+        char unicode : 1;      /* Was the file opened as unicode? */
+        char pipech2[2];       /* 2 more peak ahead chars for UNICODE mode */
+        __int64 startpos;      /* File position that matches buffer start */
+        BOOL utf8translations; /* Buffer contains translations other than CRLF*/
+        char dbcsBuffer;       /* Buffer for the lead byte of dbcs when converting from dbcs to unicode */
+        BOOL dbcsBufferUsed;   /* Bool for the lead byte buffer is used or not */
+#endif  /* _SAFECRT_IMPL */
+    }   ioinfo;
+
+
+extern ioinfo * __pioinfo[];
+#endif
+
 #ifdef HAVE_SYS_PRCTL_H
 #include <sys/prctl.h>
 #endif
@@ -86,10 +114,19 @@ ssize_t sys_read(int fd, void *buf, size_t count)
 	ssize_t ret;
 
 	do {
-#ifdef _XBOX
+#ifdef __XBOX_360__
+		if (fd < 0 || fd > 2048) {
+			// for now let's hope sys_read is only used for socket fd's
+			ret = recv(fd, buf, count, 0);
+		}
+		else {
+			ret = read(fd, buf, count);
+
+		}
+#elif defined(_XBOX)
 		// for now let's hope sys_read is only used for socket fd's
 		ret = recv(fd, buf, count, 0);
-#elif
+#else
 		ret = read(fd, buf, count);
 #endif
 	} while (ret == -1 && errno == EINTR);
@@ -105,7 +142,15 @@ ssize_t sys_write(int fd, const void *buf, size_t count)
 	ssize_t ret;
 
 	do {
-#ifdef _XBOX
+#ifdef __XBOX_360__
+		if (fd < 0 || fd > 2048) {
+			// for now let's hope sys_write is only used for socket fd's
+			ret = send(fd, buf, count, 0);
+		}
+		else {
+			ret = write(fd, buf, count);
+		}
+#elif defined(_XBOX)
     // for now let's hope sys_write is only used for socket fd's
 		ret = send(fd, buf, count, 0);
 #else
@@ -204,7 +249,6 @@ A fcntl wrapper that will deal with EINTR.
 
 int sys_fcntl_ptr(int fd, int cmd, void *arg)
 {
-	OutputDebugString("Todo: sys_fcntl_ptr\n");
 #ifndef _XBOX
 	int ret;
 
@@ -212,7 +256,10 @@ int sys_fcntl_ptr(int fd, int cmd, void *arg)
 		ret = fcntl(fd, cmd, arg);
 	} while (ret == -1 && errno == EINTR);
 	return ret;
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("Todo: sys_fcntl_ptr\n");
+	#pragma message ("Todo:" __FUNCTION__)	
+#endif
 	return -1;
 }
 
@@ -222,7 +269,7 @@ A fcntl wrapper that will deal with EINTR.
 
 int sys_fcntl_long(int fd, int cmd, long arg)
 {
-	OutputDebugString("Todo: sys_fcntl_ptr\n");
+
 #ifndef _XBOX
 	int ret;
 
@@ -230,9 +277,106 @@ int sys_fcntl_long(int fd, int cmd, long arg)
 		ret = fcntl(fd, cmd, arg);
 	} while (ret == -1 && errno == EINTR);
 	return ret;
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("Todo: sys_fcntl_long\n");
+	#pragma message ("Todo:" __FUNCTION__)	
+#endif
 	return -1;
 }
+
+#ifdef __XBOX_360__
+
+typedef struct files {
+	char* filename;
+	int file_id;
+	struct files* next;
+} files, *pfiles;
+
+typedef struct devices {
+	char* device;
+	int dev_id;
+	struct files* files;
+	struct devices* next;
+} devices_list, *pdevices_list;
+
+static pdevices_list DevicesList;
+
+static pdevices_list getDeviceId(const char *device) 
+{
+	pdevices_list devList = DevicesList;
+	pdevices_list last;
+	int id;
+
+	if (DevicesList == NULL) {
+		DevicesList = (pdevices_list)malloc(sizeof(devices_list));
+		DevicesList->device = strdup(device);
+		DevicesList->dev_id = 1;
+		DevicesList->files = NULL;
+		DevicesList->next = NULL;
+		return DevicesList;
+	}
+
+	while (devList) {
+		if (strncmp(devList->device, device, 25) == 0) 
+			return devList;
+		last = devList;
+		id = devList->dev_id;
+		devList = devList->next;
+	}
+
+	last->next = (pdevices_list)malloc(sizeof(devices_list));
+	last->next->device = strdup(device);
+	last->next->dev_id = id + 1;
+	last->next->files = NULL;
+	last->next->next = NULL;
+	return last->next;
+}
+
+static int getFileId(pdevices_list dev, const char*fname) 
+{
+	pfiles f = dev->files;
+	pfiles last;
+	int id;
+
+	if (dev->files == NULL) {
+		dev->files = (pfiles)malloc(sizeof(files));
+		dev->files->filename = strdup(fname);
+		dev->files->file_id = 1;
+		dev->files->next = NULL;
+		return 1;
+	}
+
+	while (f) {
+		if (strncmp(f->filename, fname, MAX_PATH) == 0)
+			return f->file_id;
+		last = f;
+		id = f->file_id;
+		f = f->next;
+	}
+
+	last->next = (pfiles)malloc(sizeof(files));
+	last->next->filename = strdup(fname);
+	last->next->file_id = id + 1;
+	last->next->next = NULL;
+	return id + 1;
+}
+
+static void getUniqueInodeAndDevice(const char *fname, SMB_STRUCT_STAT *sbuf)
+{
+	char* offset;
+	char device[15];
+	char filename[MAX_PATH];
+	pdevices_list devEntry;
+
+	offset = strstr(fname, ":");
+	strncpy(device, fname, offset-fname);
+	device[offset-fname] = 0;
+	devEntry = getDeviceId(device);
+	sbuf->st_dev = devEntry->dev_id;
+	strncpy(filename, offset+1, MAX_PATH);
+	sbuf->st_ino = getFileId(devEntry, filename);
+}
+#endif
 
 /*******************************************************************
 A stat() wrapper that will deal with 64 bit filesizes.
@@ -242,7 +386,24 @@ int sys_stat(const char *fname,SMB_STRUCT_STAT *sbuf)
 {
 	int ret;
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_OFF64_T) && defined(HAVE_STAT64)
+#ifdef __XBOX_360__
+	int len = strlen(fname);
+
+	if (fname[len -1] == ':') {
+		// Todo...make sure this is actually mounted
+		ret = 0;  
+		sbuf->st_mode = 0;
+		sbuf->st_mode = S_IFDIR;
+		sbuf->st_nlink = 1;
+	}
+	else {
+		ret = stat64(fname, sbuf);
+	}
+	if (ret == 0)
+		getUniqueInodeAndDevice(fname, sbuf);
+#else
 	ret = stat64(fname, sbuf);
+#endif
 #else
 	ret = stat(fname, sbuf);
 #endif
@@ -255,11 +416,34 @@ int sys_stat(const char *fname,SMB_STRUCT_STAT *sbuf)
  An fstat() wrapper that will deal with 64 bit filesizes.
 ********************************************************************/
 
+#ifdef __XBOX_360__
+/*
+ * Definition of IOINFO_L2E, the log base 2 of the number of elements in each
+ * array of ioinfo structs.
+ */
+#define IOINFO_L2E          5
+
+/*
+ * Definition of IOINFO_ARRAY_ELTS, the number of elements in ioinfo array
+ */
+#define IOINFO_ARRAY_ELTS   (1 << IOINFO_L2E)
+
+
+#define _pioinfo(i) ( __pioinfo[(i) >> IOINFO_L2E] + ((i) & (IOINFO_ARRAY_ELTS - \
+                              1)) )
+#define _osfhnd(i)  ( _pioinfo(i)->osfhnd )
+#endif
+
 int sys_fstat(int fd,SMB_STRUCT_STAT *sbuf)
 {
 	int ret;
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_OFF64_T) && defined(HAVE_FSTAT64)
+#ifdef __XBOX_360__
+	OutputDebugString("TODO: Implement sys_fstat");
+	#pragma message ("TODO: Implement" __FUNCTION__)	
+#else
 	ret = fstat64(fd, sbuf);
+#endif
 #else
 	ret = fstat(fd, sbuf);
 #endif
@@ -365,12 +549,41 @@ int sys_creat(const char *path, mode_t mode)
  An open() wrapper that will deal with 64 bit filesizes.
 ********************************************************************/
 
+
+#ifdef __XBOX_360__
+int try_open_as_dir (const char *path)
+{
+	HANDLE osfh;                    /* OS handle of opened file */
+	return CreateFile( (LPTSTR)path, 
+							 GENERIC_READ,
+							 FILE_SHARE_READ | FILE_SHARE_WRITE,
+							 NULL,
+							 OPEN_EXISTING ,
+							 FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS,
+							 NULL );
+}
+#endif
+
 int sys_open(const char *path, int oflag, mode_t mode)
 {
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_OPEN64)
 	return open64(path, oflag, mode);
 #else
+#ifdef __XBOX_360__
+	int ret = open(path, oflag, mode);
+	if (ret == -1 && oflag == _O_BINARY && mode == 0x1e4) {
+		DEBUG(1,("trying to open as a dir here [%s]\n", path));
+		ret = try_open_as_dir(path);			
+		DEBUG(1,("sys_open returning %08x for %s\n", ret, path));
+		return ret;
+	}
+	else {
+//		DEBUG(1,("sys_open returning %08x for %s\n", ret, path));
+		return ret;
+	}
+#else
 	return open(path, oflag, mode);
+#endif
 #endif
 }
 
@@ -420,7 +633,8 @@ SMB_STRUCT_DIRENT *sys_readdir(SMB_STRUCT_DIR *dirp)
 void sys_seekdir(SMB_STRUCT_DIR *dirp, long offset)
 {
 #ifdef _XBOX
-  OutputDebugString("TODO:_sys_seekdir");
+  OutputDebugString("TODO: _sys_seekdir");
+  #pragma message ("TODO:" __FUNCTION__)	
 #else
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_SEEKDIR64)
 	seekdir64(dirp, offset);
@@ -436,8 +650,9 @@ void sys_seekdir(SMB_STRUCT_DIR *dirp, long offset)
 
 long sys_telldir(SMB_STRUCT_DIR *dirp)
 {
-#ifdef _XBOX
-  OutputDebugString("TODO:_sys_seekdir");
+#if defined(_XBOX)
+  OutputDebugString("TODO: _sys_telldir");
+  #pragma message ("TODO: " __FUNCTION__)
   return 0;
 #else
 #if defined(HAVE_EXPLICIT_LARGEFILE_SUPPORT) && defined(HAVE_TELLDIR64)
@@ -1237,7 +1452,6 @@ static popen_list *popen_chain;
 
 int sys_popen(const char *command)
 {
-	OutputDebugString("sys_popen not supported\n");
 #ifndef _XBOX
 	int parent_end, child_end;
 	int pipe_fds[2];
@@ -1322,7 +1536,10 @@ err_exit:
 	close(pipe_fds[0]);
 	close(pipe_fds[1]);
 	return -1;
-#endif //_XBOX
+#else //_XBOX
+	OutputDebugString("sys_popen not supported\n");
+    #pragma message (__FUNCTION__ "not supported\n")
+#endif
 	return -1;
 }
 

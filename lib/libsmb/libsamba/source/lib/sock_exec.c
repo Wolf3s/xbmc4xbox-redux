@@ -100,7 +100,6 @@ attached to the original stderr
  ******************************************************************/
 int sock_exec(const char *prog)
 {
-	OutputDebugString("sock_exec is not supported\n");
 #ifndef _XBOX
 	int fd[2];
 	if (socketpair_tcp(fd) != 0) {
@@ -117,6 +116,9 @@ int sock_exec(const char *prog)
 	}
 	close(fd[1]);
 	return fd[0];
-#endif // _XBOX
+#else // _XBOX
+	OutputDebugString("sock_exec is not supported\n");
+	#pragma message (__FUNCTION__ "is not supported")		
+#endif
 	return -1;
 }

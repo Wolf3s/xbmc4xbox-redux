@@ -21,7 +21,11 @@
 #include "SlideShowPicture.h"
 #include "system.h"
 #include "windowing/GraphicContext.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -87,14 +91,22 @@ bool CSlideShowPic::DisplayEffectNeedChange(DISPLAY_EFFECT newDispEffect) const
   return true;
 }
 
-void CSlideShowPic::SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#ifdef __XBOX_360__
+void CSlideShowPic::SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D9> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#else
+void CSlideShowPic::SetTexture(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D8> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#endif
 {
   CSingleLock lock(m_textureAccess);
   Close();
   SetTexture_Internal(iSlideNumber, boost::move(pTexture), dispEffect, transEffect);
 }
 
-void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTexture> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#ifdef __XBOX_360__
+void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D9> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#else
+void CSlideShowPic::SetTexture_Internal(int iSlideNumber, boost::movelib::unique_ptr<CTextureD3D8> pTexture, DISPLAY_EFFECT dispEffect, TRANSISTION_EFFECT transEffect)
+#endif
 {
   CSingleLock lock(m_textureAccess);
   m_bPause = false;
@@ -234,7 +246,11 @@ int CSlideShowPic::GetOriginalHeight()
     return m_iOriginalHeight;
 }
 
-void CSlideShowPic::UpdateTexture(boost::movelib::unique_ptr<CTexture> pTexture)
+#ifdef __XBOX_360__
+void CSlideShowPic::UpdateTexture(boost::movelib::unique_ptr<CTextureD3D9> pTexture)
+#else
+void CSlideShowPic::UpdateTexture(boost::movelib::unique_ptr<CTextureD3D8> pTexture)
+#endif
 {
   CSingleLock lock(m_textureAccess);
   m_pImage = boost::move(pTexture);
@@ -732,7 +748,11 @@ void CSlideShowPic::Render()
   Render(m_ox, m_oy, NULL, PICTURE_VIEW_BOX_COLOR, D3DFILL_WIREFRAME);
 }
 
-void CSlideShowPic::Render(float *x, float *y, CTexture* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode)
+#ifdef __XBOX_360__
+void CSlideShowPic::Render(float *x, float *y, CTextureD3D9* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode)
+#else
+void CSlideShowPic::Render(float *x, float *y, CTextureD3D8* pTexture, UTILS::COLOR::Color color, _D3DFILLMODE fillmode)
+#endif
 {
   struct VERTEX
   {

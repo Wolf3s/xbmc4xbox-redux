@@ -13,7 +13,11 @@
 #include <boost/array.hpp>
 #include <string>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 namespace IMAGE_FILES
 {
@@ -22,10 +26,17 @@ class CSpecialImageLoaderFactory
 public:
   CSpecialImageLoaderFactory();
 
-  boost::movelib::unique_ptr<CTexture> Load(const std::string& specialType,
+#ifdef __XBOX_360__
+  boost::movelib::unique_ptr<CTextureD3D9> Load(const std::string& specialType,
                                  const std::string& filePath,
                                  unsigned int preferredWidth,
                                  unsigned int preferredHeight) const;
+#else
+  boost::movelib::unique_ptr<CTextureD3D8> Load(const std::string& specialType,
+                                 const std::string& filePath,
+                                 unsigned int preferredWidth,
+                                 unsigned int preferredHeight) const;
+#endif
 
 private:
   boost::array<boost::movelib::unique_ptr<ISpecialImageFileLoader>, 5> m_specialImageLoaders;

@@ -28,8 +28,11 @@
 #include "utils/XMLUtils.h"
 #include "utils/log.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/xbeheader.h"
+#else
 #include "platform/xbox/xbeheader.h"
-
+#endif
 
 #define SETTING_EXECUTABLE            "programexecutable"
 #define SETTING_EMULATOR              "defaultemulator"

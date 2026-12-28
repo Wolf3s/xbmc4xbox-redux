@@ -71,10 +71,17 @@ public:
       float posX, float posY, float width, float height, const CTextureInfo& texture);
   virtual CGUITexture* Clone() const = 0;
 
+#ifdef __XBOX_360__
   static void DrawQuad(const CRect& coords,
                        UTILS::COLOR::Color color,
-                       CTexture* texture = nullptr,
+                       CTextureD3D9* texture = nullptr,
                        const CRect* texCoords = nullptr);
+#else
+  static void DrawQuad(const CRect& coords,
+                       UTILS::COLOR::Color color,
+                       CTextureD3D8* texture = nullptr,
+                       const CRect* texCoords = nullptr);
+#endif
 
   bool Process(unsigned int currentTime);
   void Render();

@@ -22,11 +22,19 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "audio.h"
+#ifdef __XBOX_360__
+#include "cores/AudioEngine/Engines/XAudio2Sound.h"
+#else
 #include "cores/AudioEngine/Engines/AsyncDirectSound.h"
 #include "cores/AudioEngine/Engines/Ac97DirectSound.h"
+#endif
 #include "ResampleDirectSound.h"
 #include "MPlayer.h"
-#include "cores/VideoRenderers/RenderManager.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/Xbox360RenderManager.h"
+#else
+#include "cores/VideoRenderers/XboxRenderManager.h"
+#endif
 #include "threads/SingleLock.h"
 
 static IDirectSoundRenderer* m_pAudioDecoder = NULL;
@@ -173,6 +181,9 @@ static int audio_init(int rate, int channels, int format, int flags)
   //Make sure we only output as many channels as we how. don't try to create any virtual.
   //if (channels > iChannels) channels = iChannels;
 
+#ifdef __XBOX_360__
+  m_pAudioDecoder = new CXAudio2Sound(m_pAudioCallback, channels, rate, ao_format_bits, strAudioCodec, !mplayer_HasVideo());
+#else
   // Check whether we are passing digital output direct through.
   // Anything with 48kHz 2 channel audio can be passed direct.
   if (CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH))
@@ -202,6 +213,7 @@ static int audio_init(int rate, int channels, int format, int flags)
     else
       m_pAudioDecoder = new CASyncDirectSound(m_pAudioCallback, channels, rate, ao_format_bits, strAudioCodec, !mplayer_HasVideo());
   }
+#endif
   pao_data->channels = channels;
   pao_data->samplerate = rate;
   pao_data->format = format;

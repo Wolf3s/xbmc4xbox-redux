@@ -1,0 +1,608 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Source Files\guiinfo">
+      <UniqueIdentifier>{8765c452-d896-4ffd-a690-48538a8d0285}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\listproviders">
+      <UniqueIdentifier>{e7916a55-8600-4d0f-895d-d89ccda451ce}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AnimatedGif.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AudioContext.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DDSImage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DirtyRegionSolvers.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DirtyRegionTracker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIAction.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIAudioManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIBaseContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIBorderedImage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIButtonControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIColorButtonControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIColorManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIComponent.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIControlFactory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIControlGroup.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIControlGroupList.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIControlLookup.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIDialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIEditControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIFadeLabelControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIFixedListContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIFont.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIFontManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIFontTTF.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIImage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIIncludes.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIKeyboardFactory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUILabel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUILabelControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIListContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIListGroup.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIListItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIListItemLayout.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIListLabel.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIMessage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIMoverControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIMultiImage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIPanelContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIProgressControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIRadioButtonControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIRenderingControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIResizeControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIRSSControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIScrollBarControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUISettingsSliderControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUISliderControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUISound.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUISpinControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUISpinControlEx.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIStaticItem.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUITextBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUITextLayout.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUITexture.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIToggleButtonControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIVideoControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIVisualisationControl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIWindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIWindowManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUIWrappingListContainer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="include.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="IWindowManagerCallback.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="LocalizeStrings.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureBundle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="VisibleEffect.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\VisualisationGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\WeatherGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\AddonsGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIControlsGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfoBool.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfoColor.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfoHelper.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfoLabel.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\GUIInfoProviders.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\LibraryGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\MusicGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\PicturesGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\PlayerGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\SkinGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\SystemGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="guiinfo\VideoGUIInfo.cpp">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClCompile>
+    <ClCompile Include="listproviders\MultiProvider.cpp">
+      <Filter>Source Files\listproviders</Filter>
+    </ClCompile>
+    <ClCompile Include="listproviders\StaticProvider.cpp">
+      <Filter>Source Files\listproviders</Filter>
+    </ClCompile>
+    <ClCompile Include="listproviders\DirectoryProvider.cpp">
+      <Filter>Source Files\listproviders</Filter>
+    </ClCompile>
+    <ClCompile Include="listproviders\IListProvider.cpp">
+      <Filter>Source Files\listproviders</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureD3D9.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="GUITextureD3D9.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AnimatedGif.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AudioContext.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DDSImage.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DirtyRegion.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DirtyRegionSolvers.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DirtyRegionTracker.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="gui3d.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIAction.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIAudioManager.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIBaseContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIBorderedImage.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIButtonControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUICallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIColorButtonControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIColorManager.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIComponent.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIControlFactory.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIControlGroup.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIControlGroupList.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIControlLookup.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIDialog.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIEditControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIFadeLabelControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIFixedListContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIFont.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIFontManager.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIFontTTF.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIImage.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIIncludes.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIKeyboard.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIKeyboardFactory.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUILabel.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUILabelControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIListContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIListGroup.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIListItem.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIListItemLayout.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIListLabel.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIMessage.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIMoverControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIMultiImage.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIPanelContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIProgressControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIRadioButtonControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIRenderingControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIResizeControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIRSSControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIScrollBarControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUISettingsSliderControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUISliderControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUISound.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUISpinControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUISpinControlEx.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIStaticItem.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUITextBox.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUITextLayout.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUITexture.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIToggleButtonControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIVideoControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIVisualisationControl.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIWindow.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIWindowManager.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUIWrappingListContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IAudioDeviceChangedCallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IDirtyRegionSolver.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IGUIContainer.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IMsgTargetCallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IRenderingCallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ISliderCallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="IWindowManagerCallback.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="LocalizeStrings.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureBundle.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureManager.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Tween.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="VisibleEffect.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WindowIDs.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="XBTF.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\VisualisationGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\WeatherGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\AddonsGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIControlsGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoBool.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoColor.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoHelper.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoLabel.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoLabels.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoProvider.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\GUIInfoProviders.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\IGUIInfoProvider.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\LibraryGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\MusicGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\PicturesGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\PlayerGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\SkinGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\SystemGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="guiinfo\VideoGUIInfo.h">
+      <Filter>Source Files\guiinfo</Filter>
+    </ClInclude>
+    <ClInclude Include="listproviders\IListProvider.h">
+      <Filter>Source Files\listproviders</Filter>
+    </ClInclude>
+    <ClInclude Include="listproviders\MultiProvider.h">
+      <Filter>Source Files\listproviders</Filter>
+    </ClInclude>
+    <ClInclude Include="listproviders\StaticProvider.h">
+      <Filter>Source Files\listproviders</Filter>
+    </ClInclude>
+    <ClInclude Include="listproviders\DirectoryProvider.h">
+      <Filter>Source Files\listproviders</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureD3D9.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="GUITextureD3D9.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

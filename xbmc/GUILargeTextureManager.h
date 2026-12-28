@@ -17,7 +17,11 @@
 #include <utility>
 #include <vector>
 
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 /*!
  \ingroup textures,jobs
@@ -40,7 +44,11 @@ public:
 
   bool          m_use_cache; ///< Whether or not to use any caching with this image
   std::string    m_path; ///< path of image to load
-  boost::movelib::unique_ptr<CTexture> m_texture; ///< Texture object to load the image into \sa CTexture.
+#ifdef __XBOX_360__
+  boost::movelib::unique_ptr<CTextureD3D9> m_texture; ///< Texture object to load the image into \sa CTexture.
+#else
+  boost::movelib::unique_ptr<CTextureD3D8> m_texture; ///< Texture object to load the image into \sa CTexture.
+#endif
 };
 
 /*!
@@ -117,7 +125,11 @@ private:
     void AddRef();
     bool DecrRef(bool deleteImmediately);
     bool DeleteIfRequired(bool deleteImmediately = false);
-    void SetTexture(boost::movelib::unique_ptr<CTexture> texture);
+#ifdef __XBOX_360__
+    void SetTexture(boost::movelib::unique_ptr<CTextureD3D9> texture);
+#else
+    void SetTexture(boost::movelib::unique_ptr<CTextureD3D8> texture);
+#endif
 
     const std::string& GetPath() const { return m_path; }
     const CTextureArray& GetTexture() const { return m_texture; }

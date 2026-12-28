@@ -25,7 +25,11 @@ class CFileItem;
 class CDVDDemux;
 class CStreamDetails;
 class CDVDInputStream;
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 class CTextureDetails;
 
 class CDVDFileInfo

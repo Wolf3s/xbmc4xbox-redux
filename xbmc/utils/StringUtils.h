@@ -42,7 +42,11 @@
 #include "XBDateTime.h"
 #include "utils/params_check_macros.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h"
+#else
 #include "platform/xbox/PlatformDefs.h"
+#endif
 
 class StringUtils
 {

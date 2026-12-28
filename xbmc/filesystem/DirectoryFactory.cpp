@@ -10,7 +10,9 @@
 #include "network/Network.h"
 #include "DirectoryFactory.h"
 #include "SpecialProtocolDirectory.h"
+#ifndef __XBOX_360__
 #include "MemUnitDirectory.h"
+#endif
 #include "MultiPathDirectory.h"
 #include "StackDirectory.h"
 #include "FileDirectoryFactory.h"
@@ -92,7 +94,9 @@ IDirectory* CDirectoryFactory::Create(const CURL& url)
   if (url.IsProtocol("cdda")) return new CCDDADirectory();
 #endif
   if (url.IsProtocol("iso9660")) return new CISO9660Directory();
+#ifndef __XBOX_360__
   if (url.IsProtocol("soundtrack")) return new CSndtrkDirectory();
+#endif
   if (url.IsProtocol("plugin")) return new CPluginDirectory();
   if (url.IsProtocol("zip")) return new CZipDirectory();
   if (url.IsProtocol("rar")) return new CRarDirectory();
@@ -120,7 +124,9 @@ IDirectory* CDirectoryFactory::Create(const CURL& url)
   if (url.IsProtocol("rss") || url.IsProtocol("rsss")) return new CRSSDirectory();
 
   if (url.IsProtocol("gamesaves")) return new CGameSavesDirectory();
+#ifndef __XBOX_360__
   if (url.IsProtocol("mem")) return new CMemUnitDirectory();
+#endif
 
   CLog::Log(LOGWARNING, "%s - unsupported protocol(%s) in %s", __FUNCTION__, url.GetProtocol().c_str(),
             url.GetRedacted().c_str());

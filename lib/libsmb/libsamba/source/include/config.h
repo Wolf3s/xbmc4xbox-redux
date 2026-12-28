@@ -1366,8 +1366,13 @@
 /* Define to 1 if you have the <stdarg.h> header file. */
 #define HAVE_STDARG_H 1
 
+#ifdef __XBOX_360__
+/* Define to 1 if you have the <stdint.h> header file. */
+#define HAVE_STDINT_H 1
+#else
 /* Define to 1 if you have the <stdint.h> header file. */
 /* #undef HAVE_STDINT_H */
+#endif
 
 /* Define to 1 if you have the <stdlib.h> header file. */
 #define HAVE_STDLIB_H 1
@@ -2133,7 +2138,11 @@
 /* #undef STDC_HEADERS */
 
 /* String list of builtin modules */
+#ifdef __XBOX_360__
+#define STRING_STATIC_MODULES "xbox 360 dummy string"
+#else
 #define STRING_STATIC_MODULES "xbox dummy string"
+#endif
 
 /* Whether the host os is sunos4 */
 /* #undef SUNOS4 */
@@ -2236,7 +2245,11 @@
 
 /* Define to 1 if your processor stores words with the most significant byte
    first (like Motorola and SPARC, unlike Intel and VAX). */
+#ifdef __XBOX_360__
+#define WORDS_BIGENDIAN 1
+#else
 /* #undef WORDS_BIGENDIAN */
+#endif
 
 /* Required alignment */
 /* #undef _ALIGNMENT_REQUIRED */

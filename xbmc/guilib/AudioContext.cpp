@@ -16,12 +16,19 @@
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
 
+#ifndef __XBOX_360__
 #include "platform/xbox/XBAudioConfig.h"
+#endif
 
 CAudioContext::CAudioContext()
 {
+#ifdef __XBOX_360__
+  m_pXAudio2 = NULL;
+  m_pMasteringVoice = NULL;
+#else
   m_pDirectSoundDevice = NULL;
   m_pAC97Device = NULL;
+#endif
   m_iDevice = NONE;
 }
 
@@ -33,14 +40,39 @@ bool CAudioContext::SetActiveDevice(const AUDIO_DEVICE& iDevice)
   if (iDevice == DEFAULT_DEVICE)
   {
     bool audioOnAllSpeakers(false);
+#ifndef __XBOX_360__ 
     SetupSpeakerConfig(2, audioOnAllSpeakers);
+#endif
+#ifdef __XBOX_360__
+    return SetActiveDevice(XAUDIO2_DEVICE);
+#else
     return SetActiveDevice(DIRECTSOUND_DEVICE);
+#endif
   }
 
   // remove current active device
   RemoveActiveDevice();
 
   m_iDevice = iDevice;
+#ifdef __XBOX_360__
+  if (m_iDevice == XAUDIO2_DEVICE)
+  {
+	UINT32 flags = 0;
+
+	if(XAudio2Create(&m_pXAudio2, flags ) != S_OK)
+	{
+		CLog::Log(LOGERROR, "Failed to create XAudio2 object.");
+		return false;
+	}
+
+	if(m_pXAudio2->CreateMasteringVoice(&m_pMasteringVoice ) != S_OK)
+ 	{
+		CLog::Log(LOGERROR, "Failed to create XAudio2 mastering voice.");
+		return false;
+	}
+  }
+
+#else
   if (m_iDevice == DIRECTSOUND_DEVICE)
   {
     if (DirectSoundCreate(NULL, &m_pDirectSoundDevice, NULL) < 0)
@@ -57,6 +89,7 @@ bool CAudioContext::SetActiveDevice(const AUDIO_DEVICE& iDevice)
       return false;
     }
   }
+#endif
   return true;
 }
 
@@ -65,6 +98,19 @@ void CAudioContext::RemoveActiveDevice()
   CServiceBroker::GetGUI()->GetAudioManager().DeInitialize();
   m_iDevice = NONE;
 
+#ifdef __XBOX_360__
+  if (m_pXAudio2) 
+  {
+	m_pXAudio2->Release();
+	m_pXAudio2 = NULL;
+  }
+
+  if (m_pMasteringVoice) 
+  {
+	m_pMasteringVoice->DestroyVoice();
+	m_pMasteringVoice = NULL;
+  }
+#else
   if (m_pAC97Device)
   {
     m_pAC97Device->Release();
@@ -75,8 +121,10 @@ void CAudioContext::RemoveActiveDevice()
     m_pDirectSoundDevice->Release();
     m_pDirectSoundDevice = NULL;
   }
+#endif
 }
 
+#ifndef __XBOX_360__
 void CAudioContext::SetupSpeakerConfig(int iChannels, bool& bAudioOnAllSpeakers, bool bIsMusic)
 {
   bAudioOnAllSpeakers = false;
@@ -133,12 +181,14 @@ void CAudioContext::SetupSpeakerConfig(int iChannels, bool& bAudioOnAllSpeakers,
     DirectSoundOverrideSpeakerConfig(spconfig);
   }
 }
+#endif
 
 bool CAudioContext::IsAC3EncoderActive() const
 {
   return g_audioConfig.GetAC3Enabled();
 }
 
+#ifndef __XBOX_360__
 bool CAudioContext::GetMixBin(DSMIXBINVOLUMEPAIR* dsmbvp, int* MixBinCount, DWORD* dwChannelMask, int Type, int Channels)
 {
   //3, 5, >6 channel are invalid XBOX wav formats thus can not be processed at this stage
@@ -317,3 +367,4 @@ bool CAudioContext::GetMixBin(DSMIXBINVOLUMEPAIR* dsmbvp, int* MixBinCount, DWOR
   CLog::Log(LOGERROR, "Invalid Mixbin channels specified, get MixBins failed");
   return false;
 }
+#endif

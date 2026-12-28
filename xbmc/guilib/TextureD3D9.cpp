@@ -1,25 +1,13 @@
 /*
-*      Copyright (C) 2005-2008 Team XBMC
-*      http://www.xbmc.org
-*
-*  This Program is free software; you can redistribute it and/or modify
-*  it under the terms of the GNU General Public License as published by
-*  the Free Software Foundation; either version 2, or (at your option)
-*  any later version.
-*
-*  This Program is distributed in the hope that it will be useful,
-*  but WITHOUT ANY WARRANTY; without even the implied warranty of
-*  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-*  GNU General Public License for more details.
-*
-*  You should have received a copy of the GNU General Public License
-*  along with XBMC; see the file COPYING.  If not, write to
-*  the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
-*  http://www.gnu.org/copyleft/gpl.html
-*
-*/
+ *  Copyright (C) 2005-2026 Team Xodi
+ *  This file is part of Xodi - https://xodi.tv
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 
-#include "Texture.h"
+
+#include "TextureD3D9.h"
 #include "utils/log.h"
 #include "utils/URIUtils.h"
 #include "pictures/DllImageLib.h"
@@ -36,18 +24,17 @@
 /************************************************************************/
 /*                                                                      */
 /************************************************************************/
-CTexture::CTexture(unsigned int width, unsigned int height, unsigned int format, IDirect3DTexture8* texture /* = NULL */, IDirect3DPalette8* palette /* = NULL */, bool packed /* = false */)
+CTextureD3D9::CTextureD3D9(unsigned int width, unsigned int height, unsigned int format, IDirect3DTexture9* texture /* = NULL */, bool packed /* = false */)
  : m_hasAlpha( true ),
    m_packed( packed )
 {
   m_pixels = NULL;
   m_texture = texture;
-  m_palette = palette;
   Allocate(width, height, format);
   GetTextureInfo();
 }
 
-CTexture::~CTexture()
+CTextureD3D9::~CTextureD3D9()
 {
   if (m_packed)
   {
@@ -59,26 +46,14 @@ CTexture::~CTexture()
         XPhysicalFree(Data);
       SAFE_DELETE_ARRAY(m_texture);
     }
-    if (m_palette)
-    {
-      if ((m_palette->Common & D3DCOMMON_REFCOUNT_MASK) > 1)
-      {
-        SAFE_RELEASE(m_palette);
-      }
-      else
-      {
-        SAFE_DELETE(m_palette);
-      }
-    }
   }
   else
   {
     SAFE_RELEASE(m_texture);
-    SAFE_RELEASE(m_palette);
   }
 }
 
-void CTexture::Allocate(unsigned int width, unsigned int height, unsigned int format)
+void CTextureD3D9::Allocate(unsigned int width, unsigned int height, unsigned int format)
 {
   m_imageWidth = m_originalWidth = width;
   m_imageHeight = m_originalHeight = height;
@@ -91,7 +66,7 @@ void CTexture::Allocate(unsigned int width, unsigned int height, unsigned int fo
   m_texCoordsArePixels = false;
 }
 
-bool CTexture::GetTextureInfo()
+bool CTextureD3D9::GetTextureInfo()
 {
   if (!m_texture)
     return false;
@@ -117,23 +92,23 @@ bool CTexture::GetTextureInfo()
   return true;
 }
 
-boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFile(const std::string& texturePath, unsigned int idealWidth, unsigned int idealHeight, bool autoRotate)
+boost::movelib::unique_ptr<CTextureD3D9> CTextureD3D9::LoadFromFile(const std::string& texturePath, unsigned int idealWidth, unsigned int idealHeight, bool autoRotate)
 {
-  boost::movelib::unique_ptr<CTexture> texture = boost::movelib::make_unique<CTexture>();
+  boost::movelib::unique_ptr<CTextureD3D9> texture = boost::movelib::make_unique<CTextureD3D9>();
   if (texture->LoadFromFileInternal(texturePath, idealWidth, idealHeight, autoRotate))
     return boost::move(texture);
   return NULL;
 }
 
-boost::movelib::unique_ptr<CTexture> CTexture::LoadFromFileInMemory(unsigned char *buffer, size_t bufferSize, const std::string &mimeType, unsigned int idealWidth, unsigned int idealHeight)
+boost::movelib::unique_ptr<CTextureD3D9> CTextureD3D9::LoadFromFileInMemory(unsigned char *buffer, size_t bufferSize, const std::string &mimeType, unsigned int idealWidth, unsigned int idealHeight)
 {
-  boost::movelib::unique_ptr<CTexture> texture = boost::movelib::make_unique<CTexture>();
+  boost::movelib::unique_ptr<CTextureD3D9> texture = boost::movelib::make_unique<CTextureD3D9>();
   if (texture->LoadFromFileInMem(buffer, bufferSize, mimeType, idealWidth, idealHeight))
     return boost::move(texture);
   return NULL;
 }
 
-bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth, unsigned int maxHeight, bool autoRotate)
+bool CTextureD3D9::LoadFromFileInternal(const std::string& texturePath, unsigned int maxWidth, unsigned int maxHeight, bool autoRotate)
 {
   unsigned int width = maxWidth ? std::min(maxWidth, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
   unsigned int height = maxHeight ? std::min(maxHeight, (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize()) : (unsigned int)CServiceBroker::GetWinSystem()->GetGfxContext().GetMaxTextureSize();
@@ -163,7 +138,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
         m_originalHeight = img.GetOrgHeight();
 
         //Texture is created using GetWidth and GetHeight, which return texture size (always POT)
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(img.GetWidth(), img.GetHeight(), 1, 0, D3DFMT_DXT1 , D3DPOOL_MANAGED, &m_texture);
+        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(img.GetWidth(), img.GetHeight(), 1, 0, D3DFMT_DXT1 , D3DPOOL_MANAGED, &m_texture, NULL);
         if (m_texture)
         {
           D3DLOCKED_RECT lr;
@@ -204,7 +179,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
         m_originalWidth = jpegfile.OrgWidth();
         m_originalHeight = jpegfile.OrgHeight();
 
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
+        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture, NULL);
         if (m_texture)
         {
           D3DLOCKED_RECT lr;
@@ -252,7 +227,7 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath, unsigned int
   return GetTextureInfo();
 }
 
-bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType, unsigned int maxWidth, unsigned int maxHeight)
+bool CTextureD3D9::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::string& mimeType, unsigned int maxWidth, unsigned int maxHeight)
 {
   if (!buffer || !size)
     return false;
@@ -269,7 +244,7 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::
       if (jpegfile.Width() > 0 && jpegfile.Height() > 0)
       {
         Allocate(jpegfile.Width(), jpegfile.Height(), XB_FMT_A8R8G8B8);
-        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
+        CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(((jpegfile.Width() + 3) / 4) * 4, ((jpegfile.Height() + 3) / 4) * 4, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture, NULL);
         if (m_texture)
         {
           D3DLOCKED_RECT lr;
@@ -318,7 +293,7 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer, size_t size, const std::
   return GetTextureInfo();
 }
 
-void CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
+void CTextureD3D9::LoadFromImage(ImageInfo &image, bool autoRotate)
 {
   m_hasAlpha = NULL != image.alpha;
 
@@ -329,7 +304,7 @@ void CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
   m_originalWidth = image.originalwidth;
   m_originalHeight = image.originalheight;
 
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(image.width, image.height, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture);
+  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->CreateTexture(image.width, image.height, 1, 0, D3DFMT_LIN_A8R8G8B8 , D3DPOOL_MANAGED, &m_texture, NULL);
   if (m_texture)
   {
     D3DLOCKED_RECT lr;
@@ -358,33 +333,7 @@ void CTexture::LoadFromImage(ImageInfo &image, bool autoRotate)
     CLog::Log(LOGERROR, "%s - failed to create texture while loading image %s", __FUNCTION__);
 }
 
-bool CTexture::LoadPaletted(unsigned int width, unsigned int height, unsigned int pitch, unsigned int format, const unsigned char *pixels, IDirect3DPalette8 *palette)
-{
-  m_imageWidth = width;
-  m_imageHeight = height;
-  m_format = format;
-  m_palette = palette;
-
-  int w = PadPow2(width);
-  int h = PadPow2(height);
-
-  if (D3DXCreateTexture(CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice(), w, h, 1, 0, D3DFMT_P8, D3DPOOL_MANAGED, &m_texture) == D3D_OK)
-  {
-    D3DLOCKED_RECT lr;
-    RECT rc = { 0, 0, width, height };
-    if ( D3D_OK == m_texture->LockRect( 0, &lr, &rc, 0 ))
-    {
-      POINT pt = { 0, 0 };
-      XGSwizzleRect(pixels, pitch, &rc, lr.pBits, w, h, &pt, 1);
-
-      m_texture->UnlockRect( 0 );
-      return GetTextureInfo();
-    }
-  }
-  return false;
-}
-
-unsigned int CTexture::PadPow2(unsigned int x)
+unsigned int CTextureD3D9::PadPow2(unsigned int x)
 {
   --x;
   x |= x >> 1;
@@ -395,7 +344,7 @@ unsigned int CTexture::PadPow2(unsigned int x)
   return ++x;
 }
 
-unsigned int CTexture::GetRows(unsigned int height) const
+unsigned int CTextureD3D9::GetRows(unsigned int height) const
 {
   switch (m_format)
   {
@@ -409,7 +358,7 @@ unsigned int CTexture::GetRows(unsigned int height) const
   }
 }
 
-bool CTexture::HasAlpha() const
+bool CTextureD3D9::HasAlpha() const
 {
   return m_hasAlpha;
 }

@@ -53,7 +53,11 @@
 #ifdef _XBOX
 #include "interfaces/builtins/Builtins.h"
 #include "programs/launchers/ProgramLauncher.h"
+#ifdef __XBOX_360__
+#include "platform/xbox360/xbeheader.h"
+#else
 #include "platform/xbox/xbeheader.h"
+#endif
 #endif
 
 using namespace std;
@@ -128,7 +132,20 @@ void CAutorun::RunCdda()
 
 void CAutorun::RunMedia(bool bypassSettings, bool restart)
 {
-#ifdef _XBOX
+#ifdef __XBOX_360__
+  if ( CFile::Exists("game:\\default.xex") )
+  {
+    if (!CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("autorun.xbox360") && !bypassSettings)
+      return;
+
+    if (!g_passwordManager.IsMasterLockUnlocked(false))
+      if (CServiceBroker::GetSettingsComponent()->GetProfileManager()->GetCurrentProfile().programsLocked())
+        return;
+
+    ExecuteXBE("game:\\default.xex");
+    return;
+  }
+#elif defined(_XBOX)
   if ( CFile::Exists("D:\\default.xbe") )
   {
     if (!CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("autorun.xbox") && !bypassSettings)

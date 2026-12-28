@@ -14,7 +14,6 @@ char* smb_inet_ntoa (struct in_addr in)
 
 struct hostent* smb_gethostbyname(const char* _name)
 {
-	//OutputDebugString("TODO: gethostbyname\n");
   WSAEVENT hEvent = NULL;
   XNDNS* pDns = NULL;
   INT err;
@@ -75,7 +74,6 @@ struct hostent* smb_gethostbyname(const char* _name)
 
 int smb_gethostname(char* buffer, int buffersize)
 {
-	//OutputDebugString("TODO: gethostname\n");
 	if( (unsigned int)buffersize < strlen("xbox") + 1 )
 		return -1;
 	strcpy(buffer, "xbox");
@@ -83,8 +81,6 @@ int smb_gethostname(char* buffer, int buffersize)
 }
 
 struct hostent* FAR smb_gethostbyaddr(const char* addr, int len, int type) {
-	//OutputDebugString("TODO: gethostbyaddr\n");
-
 	HostEnt* server = (HostEnt*)malloc(sizeof(HostEnt));
 
 	XNADDR xna;

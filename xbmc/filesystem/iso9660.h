@@ -23,7 +23,11 @@
 #pragma once
 #include <vector>
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/storage/IoSupport.h"
+#else
 #include "platform/xbox/storage/IoSupport.h"
+#endif
 #include "IFile.h"
 #include "system.h"
 #ifdef _WIN32

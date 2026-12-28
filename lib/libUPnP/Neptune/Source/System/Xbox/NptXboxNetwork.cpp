@@ -20,11 +20,19 @@
 |   static initializer
 +---------------------------------------------------------------------*/
 NPT_WinsockSystem::NPT_WinsockSystem() {
+#ifdef __XBOX_360__
+    // Xbox 360: use XNET_STARTUP_BYPASS_SECURITY to allow LAN broadcast/multicast
+    XNetStartupParams xnsp = { sizeof(xnsp), 0 };
+#else
     XNetStartupParams xnsp;
+#endif
+#ifndef __XBOX_360__
     memset(&xnsp, 0, sizeof(xnsp));
     xnsp.cfgSizeOfStruct = sizeof(XNetStartupParams);
+#endif
     xnsp.cfgFlags = XNET_STARTUP_BYPASS_SECURITY;
 
+#ifndef __XBOX_360__
     // create more memory for networking
     xnsp.cfgPrivatePoolSizeInPages = 64; // == 256kb, default = 12 (48kb)
     xnsp.cfgEnetReceiveQueueLength = 16; // == 32kb, default = 8 (16kb)
@@ -33,6 +41,7 @@ NPT_WinsockSystem::NPT_WinsockSystem() {
     xnsp.cfgSockMaxSockets = 64; // default = 64
     xnsp.cfgSockDefaultRecvBufsizeInK = 128; // default = 16
     xnsp.cfgSockDefaultSendBufsizeInK = 128; // default = 16
+#endif
 
     INT err = XNetStartup(&xnsp);
 

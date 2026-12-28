@@ -8,7 +8,11 @@
 
 #include "SpecialImageLoaderFactory.h"
 
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "music/MusicEmbeddedImageFileLoader.h"
 #include "pictures/PictureFolderImageFileLoader.h"
 #include "video/VideoChapterImageFileLoader.h"
@@ -26,21 +30,42 @@ CSpecialImageLoaderFactory::CSpecialImageLoaderFactory()
   m_specialImageLoaders[4] = boost::movelib::unique_ptr<ISpecialImageFileLoader>(new VIDEO::CVideoChapterImageFileLoader);
 }
 
-boost::movelib::unique_ptr<CTexture> CSpecialImageLoaderFactory::Load(const std::string& specialType,
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> CSpecialImageLoaderFactory::Load(const std::string& specialType,
                                                            const std::string& filePath,
                                                            unsigned int preferredWidth,
                                                            unsigned int preferredHeight) const
 {
   if (specialType.empty())
-    return boost::movelib::unique_ptr<CTexture>();
+    return boost::movelib::unique_ptr<CTextureD3D9>();
   for (boost::array<boost::movelib::unique_ptr<ISpecialImageFileLoader>, 5>::const_iterator loader = m_specialImageLoaders.begin(); loader != m_specialImageLoaders.end(); ++loader)
   {
     if ((*loader)->CanLoad(specialType))
     {
-      boost::movelib::unique_ptr<CTexture> val = (*loader)->Load(specialType, filePath, preferredWidth, preferredHeight);
+      boost::movelib::unique_ptr<CTextureD3D9> val = (*loader)->Load(specialType, filePath, preferredWidth, preferredHeight);
       if (val)
         return boost::move(val);
     }
   }
-  return boost::movelib::unique_ptr<CTexture>();
+  return boost::movelib::unique_ptr<CTextureD3D9>();
 }
+#else
+boost::movelib::unique_ptr<CTextureD3D8> CSpecialImageLoaderFactory::Load(const std::string& specialType,
+                                                           const std::string& filePath,
+                                                           unsigned int preferredWidth,
+                                                           unsigned int preferredHeight) const
+{
+  if (specialType.empty())
+    return boost::movelib::unique_ptr<CTextureD3D8>();
+  for (boost::array<boost::movelib::unique_ptr<ISpecialImageFileLoader>, 5>::const_iterator loader = m_specialImageLoaders.begin(); loader != m_specialImageLoaders.end(); ++loader)
+  {
+    if ((*loader)->CanLoad(specialType))
+    {
+      boost::movelib::unique_ptr<CTextureD3D8> val = (*loader)->Load(specialType, filePath, preferredWidth, preferredHeight);
+      if (val)
+        return boost::move(val);
+    }
+  }
+  return boost::movelib::unique_ptr<CTextureD3D8>();
+}
+#endif

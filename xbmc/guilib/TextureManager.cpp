@@ -9,7 +9,11 @@
 #include "TextureManager.h"
 
 #include "ServiceBroker.h"
-#include "Texture.h"
+#ifdef __XBOX_360__
+#include "TextureD3D9.h"
+#else
+#include "TextureD3D8.h"
+#endif
 #include "URL.h"
 #include "commons/ilog.h"
 #include "filesystem/Directory.h"
@@ -77,7 +81,11 @@ void CTextureArray::Reset()
   m_texCoordsArePixels = false;
 }
 
-void CTextureArray::Add(boost::shared_ptr<CTexture> texture, int delay)
+#ifdef __XBOX_360__
+void CTextureArray::Add(boost::shared_ptr<CTextureD3D9> texture, int delay)
+#else
+void CTextureArray::Add(boost::shared_ptr<CTextureD3D8> texture, int delay)
+#endif
 {
   if (!texture)
     return;
@@ -94,7 +102,11 @@ void CTextureArray::Add(boost::shared_ptr<CTexture> texture, int delay)
   m_delays.push_back(delay);
 }
 
-void CTextureArray::Set(boost::shared_ptr<CTexture> texture, int width, int height)
+#ifdef __XBOX_360__
+void CTextureArray::Set(boost::shared_ptr<CTextureD3D9> texture, int width, int height)
+#else
+void CTextureArray::Set(boost::shared_ptr<CTextureD3D8> texture, int width, int height)
+#endif
 {
   assert(!m_textures.size()); // don't try and set a texture if we already have one!
   m_width = width;
@@ -200,17 +212,27 @@ bool CTextureMap::IsEmpty() const
   return m_texture.m_textures.empty();
 }
 
-void CTextureMap::Add(boost::movelib::unique_ptr<CTexture> texture, int delay)
+#ifdef __XBOX_360__
+void CTextureMap::Add(boost::movelib::unique_ptr<CTextureD3D9> texture, int delay)
+{
+  if (texture)
+    m_memUsage += sizeof(CTextureD3D9) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
+
+  m_texture.Add(boost::shared_ptr<CTextureD3D9>(texture.release()), delay);
+}
+#else
+void CTextureMap::Add(boost::movelib::unique_ptr<CTextureD3D8> texture, int delay)
 {
   if (texture)
 #ifdef HAS_XBOX_D3D
-    m_memUsage += sizeof(CTexture) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
+    m_memUsage += sizeof(CTextureD3D8) + (texture->GetPitch() * texture->GetRows()); // This is equal to D3DSURFACE_DESC.Size
 #else
-    m_memUsage += sizeof(CTexture) + (texture->GetTextureWidth() * texture->GetTextureHeight() * 4);
+    m_memUsage += sizeof(CTextureD3D8) + (texture->GetTextureWidth() * texture->GetTextureHeight() * 4);
 #endif
 
-  m_texture.Add(boost::shared_ptr<CTexture>(texture.release()), delay);
+  m_texture.Add(boost::shared_ptr<CTextureD3D8>(texture.release()), delay);
 }
+#endif
 
 /************************************************************************/
 /*                                                                      */
@@ -431,11 +453,19 @@ const CTextureArray& CGUITextureManager::Load(const std::string& strTextureName,
     return emptyTexture;
   }
 
-  boost::movelib::unique_ptr<CTexture> pTexture;
+#ifdef __XBOX_360__
+  boost::movelib::unique_ptr<CTextureD3D9> pTexture;
+#else
+  boost::movelib::unique_ptr<CTextureD3D8> pTexture;
+#endif
   int width = 0, height = 0;
   if (bundle >= 0)
   {
-    CTexture* texture = NULL;
+#ifdef __XBOX_360__
+    CTextureD3D9* texture = NULL;
+#else
+    CTextureD3D8* texture = NULL;
+#endif
     if (!m_TexBundle[bundle].LoadTexture(strTextureName, &texture, width, height))
     {
       CLog::Log(LOGERROR, "Texture manager unable to load bundled file: %s", strTextureName.c_str());
@@ -445,7 +475,11 @@ const CTextureArray& CGUITextureManager::Load(const std::string& strTextureName,
   }
   else
   {
-    pTexture = CTexture::LoadFromFile(strPath);
+#ifdef __XBOX_360__
+    pTexture = CTextureD3D9::LoadFromFile(strPath);
+#else
+    pTexture = CTextureD3D8::LoadFromFile(strPath);
+#endif
     if (!pTexture)
       return emptyTexture;
     width = pTexture->GetWidth();

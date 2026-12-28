@@ -50,7 +50,8 @@
 #ifdef _XBOX
 int kill(unsigned pid, unsigned signal)
 {
-  OutputDebugString("ERROR: kill not supported");
+  OutputDebugString("WARNING: kill not supported");
+  #pragma message ("WARNING: " __FUNCTION__ "not supported")
   return 0;
 }
 #endif
@@ -136,7 +137,9 @@ BOOL message_init(void)
 		return False;
 	}
 
+#ifndef __XBOX_360__
 	CatchSignal(SIGUSR1, SIGNAL_CAST sig_usr1);
+#endif
 
 	message_register(MSG_PING, ping_message);
 

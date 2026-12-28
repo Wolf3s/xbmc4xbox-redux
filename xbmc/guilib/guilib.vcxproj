@@ -1,0 +1,437 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="CodeAnalysis|Xbox 360">
+      <Configuration>CodeAnalysis</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Xbox 360">
+      <Configuration>Debug</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Profile|Xbox 360">
+      <Configuration>Profile</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Profile_FastCap|Xbox 360">
+      <Configuration>Profile_FastCap</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Xbox 360">
+      <Configuration>Release</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release_LTCG|Xbox 360">
+      <Configuration>Release_LTCG</Configuration>
+      <Platform>Xbox 360</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{AB696A97-DB80-4770-8835-69BF5804D73F}</ProjectGuid>
+    <Keyword>Xbox360Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <OutputFile>$(OutDir)$(ProjectName).lib</OutputFile>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Xbox 360'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+      <ExceptionHandling>false</ExceptionHandling>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>_DEBUG;_XBOX;_LIB;NOMINMAX;__XBOX_360__;__ppc__;BOOST_BIG_ENDIAN</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+      <AdditionalIncludeDirectories>..;../../lib;../../lib/freetype/include;../../lib/libjpeg-turbo/include;../../lib/boost;../platform/xbox360;../guilib;../utils</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='CodeAnalysis|Xbox 360'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+      <ExceptionHandling>false</ExceptionHandling>
+      <MinimalRebuild>true</MinimalRebuild>
+      <PREfast>AnalyzeOnly</PREfast>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <PreprocessorDefinitions>_DEBUG;_XBOX;_LIB</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Profile|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <ExceptionHandling>false</ExceptionHandling>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;PROFILE;_LIB;NOMINMAX;__XBOX_360__;__ppc__;BOOST_BIG_ENDIAN</PreprocessorDefinitions>
+      <CallAttributedProfiling>Callcap</CallAttributedProfiling>
+      <AdditionalIncludeDirectories>..;../../lib;../../lib/freetype/include;../../lib/libjpeg-turbo/include;../../lib/boost;../platform/xbox360;../guilib;../utils</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <IgnoreSpecificDefaultLibraries>xapilib.lib</IgnoreSpecificDefaultLibraries>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Profile_FastCap|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <ExceptionHandling>false</ExceptionHandling>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <CallAttributedProfiling>Fastcap</CallAttributedProfiling>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;PROFILE;FASTCAP;_LIB;NOMINMAX;__XBOX_360__;__ppc__;BOOST_BIG_ENDIAN</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..;../../lib;../../lib/freetype/include;../../lib/libjpeg-turbo/include;../../lib/boost;../platform/xbox360;../guilib;../utils</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <ExceptionHandling>false</ExceptionHandling>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;_LIB;NOMINMAX;__XBOX_360__;__ppc__;BOOST_BIG_ENDIAN</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..;../../lib;../../lib/freetype/include;../../lib/libjpeg-turbo/include;../../lib/boost;../platform/xbox360;../guilib;../utils</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_LTCG|Xbox 360'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <Optimization>Full</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <StringPooling>true</StringPooling>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <FavorSizeOrSpeed>Size</FavorSizeOrSpeed>
+      <ExceptionHandling>false</ExceptionHandling>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeaderOutputFile>$(OutDir)$(ProjectName).pch</PrecompiledHeaderOutputFile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_XBOX;LTCG;_LIB;NOMINMAX;__XBOX_360__;__ppc__;BOOST_BIG_ENDIAN</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..;../../lib;../../lib/freetype/include;../../lib/libjpeg-turbo/include;../../lib/boost;../platform/xbox360;../guilib;../utils</AdditionalIncludeDirectories>
+      <CompileAs>Default</CompileAs>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="ReadMe.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AnimatedGif.cpp" />
+    <ClCompile Include="AudioContext.cpp" />
+    <ClCompile Include="DDSImage.cpp" />
+    <ClCompile Include="DirtyRegionSolvers.cpp" />
+    <ClCompile Include="DirtyRegionTracker.cpp" />
+    <ClCompile Include="GUIAction.cpp" />
+    <ClCompile Include="GUIAudioManager.cpp" />
+    <ClCompile Include="GUIBaseContainer.cpp" />
+    <ClCompile Include="GUIBorderedImage.cpp" />
+    <ClCompile Include="GUIButtonControl.cpp" />
+    <ClCompile Include="GUIColorButtonControl.cpp" />
+    <ClCompile Include="GUIColorManager.cpp" />
+    <ClCompile Include="GUIComponent.cpp" />
+    <ClCompile Include="GUIControl.cpp" />
+    <ClCompile Include="GUIControlFactory.cpp" />
+    <ClCompile Include="GUIControlGroup.cpp" />
+    <ClCompile Include="GUIControlGroupList.cpp" />
+    <ClCompile Include="GUIControlLookup.cpp" />
+    <ClCompile Include="GUIDialog.cpp" />
+    <ClCompile Include="GUIEditControl.cpp" />
+    <ClCompile Include="GUIFadeLabelControl.cpp" />
+    <ClCompile Include="GUIFixedListContainer.cpp" />
+    <ClCompile Include="GUIFont.cpp" />
+    <ClCompile Include="GUIFontManager.cpp" />
+    <ClCompile Include="GUIFontTTF.cpp" />
+    <ClCompile Include="GUIImage.cpp" />
+    <ClCompile Include="GUIIncludes.cpp" />
+    <ClCompile Include="guiinfo\AddonsGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\GUIControlsGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\GUIInfo.cpp" />
+    <ClCompile Include="guiinfo\GUIInfoBool.cpp" />
+    <ClCompile Include="guiinfo\GUIInfoColor.cpp" />
+    <ClCompile Include="guiinfo\GUIInfoHelper.cpp" />
+    <ClCompile Include="guiinfo\GUIInfoLabel.cpp" />
+    <ClCompile Include="guiinfo\GUIInfoProviders.cpp" />
+    <ClCompile Include="guiinfo\LibraryGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\MusicGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\PicturesGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\PlayerGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\SkinGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\SystemGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\VideoGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\VisualisationGUIInfo.cpp" />
+    <ClCompile Include="guiinfo\WeatherGUIInfo.cpp" />
+    <ClCompile Include="GUIKeyboardFactory.cpp" />
+    <ClCompile Include="GUILabel.cpp" />
+    <ClCompile Include="GUILabelControl.cpp" />
+    <ClCompile Include="GUIListContainer.cpp" />
+    <ClCompile Include="GUIListGroup.cpp" />
+    <ClCompile Include="GUIListItem.cpp" />
+    <ClCompile Include="GUIListItemLayout.cpp" />
+    <ClCompile Include="GUIListLabel.cpp" />
+    <ClCompile Include="GUIMessage.cpp" />
+    <ClCompile Include="GUIMoverControl.cpp" />
+    <ClCompile Include="GUIMultiImage.cpp" />
+    <ClCompile Include="GUIPanelContainer.cpp" />
+    <ClCompile Include="GUIProgressControl.cpp" />
+    <ClCompile Include="GUIRadioButtonControl.cpp" />
+    <ClCompile Include="GUIRenderingControl.cpp" />
+    <ClCompile Include="GUIResizeControl.cpp" />
+    <ClCompile Include="GUIRSSControl.cpp" />
+    <ClCompile Include="GUIScrollBarControl.cpp" />
+    <ClCompile Include="GUISettingsSliderControl.cpp" />
+    <ClCompile Include="GUISliderControl.cpp" />
+    <ClCompile Include="GUISound.cpp" />
+    <ClCompile Include="GUISpinControl.cpp" />
+    <ClCompile Include="GUISpinControlEx.cpp" />
+    <ClCompile Include="GUIStaticItem.cpp" />
+    <ClCompile Include="GUITextBox.cpp" />
+    <ClCompile Include="GUITextLayout.cpp" />
+    <ClCompile Include="GUITexture.cpp" />
+    <ClCompile Include="GUITextureD3D9.cpp" />
+    <ClCompile Include="GUIToggleButtonControl.cpp" />
+    <ClCompile Include="GUIVideoControl.cpp" />
+    <ClCompile Include="GUIVisualisationControl.cpp" />
+    <ClCompile Include="GUIWindow.cpp" />
+    <ClCompile Include="GUIWindowManager.cpp" />
+    <ClCompile Include="GUIWrappingListContainer.cpp" />
+    <ClCompile Include="include.cpp" />
+    <ClCompile Include="IWindowManagerCallback.cpp" />
+    <ClCompile Include="listproviders\DirectoryProvider.cpp" />
+    <ClCompile Include="listproviders\IListProvider.cpp" />
+    <ClCompile Include="listproviders\MultiProvider.cpp" />
+    <ClCompile Include="listproviders\StaticProvider.cpp" />
+    <ClCompile Include="LocalizeStrings.cpp" />
+    <ClCompile Include="TextureBundle.cpp" />
+    <ClCompile Include="TextureD3D9.cpp" />
+    <ClCompile Include="TextureManager.cpp" />
+    <ClCompile Include="VisibleEffect.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AnimatedGif.h" />
+    <ClInclude Include="AudioContext.h" />
+    <ClInclude Include="DDSImage.h" />
+    <ClInclude Include="DirtyRegion.h" />
+    <ClInclude Include="DirtyRegionSolvers.h" />
+    <ClInclude Include="DirtyRegionTracker.h" />
+    <ClInclude Include="gui3d.h" />
+    <ClInclude Include="GUIAction.h" />
+    <ClInclude Include="GUIAudioManager.h" />
+    <ClInclude Include="GUIBaseContainer.h" />
+    <ClInclude Include="GUIBorderedImage.h" />
+    <ClInclude Include="GUIButtonControl.h" />
+    <ClInclude Include="GUICallback.h" />
+    <ClInclude Include="GUIColorButtonControl.h" />
+    <ClInclude Include="GUIColorManager.h" />
+    <ClInclude Include="GUIComponent.h" />
+    <ClInclude Include="GUIControl.h" />
+    <ClInclude Include="GUIControlFactory.h" />
+    <ClInclude Include="GUIControlGroup.h" />
+    <ClInclude Include="GUIControlGroupList.h" />
+    <ClInclude Include="GUIControlLookup.h" />
+    <ClInclude Include="GUIDialog.h" />
+    <ClInclude Include="GUIEditControl.h" />
+    <ClInclude Include="GUIFadeLabelControl.h" />
+    <ClInclude Include="GUIFixedListContainer.h" />
+    <ClInclude Include="GUIFont.h" />
+    <ClInclude Include="GUIFontManager.h" />
+    <ClInclude Include="GUIFontTTF.h" />
+    <ClInclude Include="GUIImage.h" />
+    <ClInclude Include="GUIIncludes.h" />
+    <ClInclude Include="guiinfo\AddonsGUIInfo.h" />
+    <ClInclude Include="guiinfo\GUIControlsGUIInfo.h" />
+    <ClInclude Include="guiinfo\GUIInfo.h" />
+    <ClInclude Include="guiinfo\GUIInfoBool.h" />
+    <ClInclude Include="guiinfo\GUIInfoColor.h" />
+    <ClInclude Include="guiinfo\GUIInfoHelper.h" />
+    <ClInclude Include="guiinfo\GUIInfoLabel.h" />
+    <ClInclude Include="guiinfo\GUIInfoLabels.h" />
+    <ClInclude Include="guiinfo\GUIInfoProvider.h" />
+    <ClInclude Include="guiinfo\GUIInfoProviders.h" />
+    <ClInclude Include="guiinfo\IGUIInfoProvider.h" />
+    <ClInclude Include="guiinfo\LibraryGUIInfo.h" />
+    <ClInclude Include="guiinfo\MusicGUIInfo.h" />
+    <ClInclude Include="guiinfo\PicturesGUIInfo.h" />
+    <ClInclude Include="guiinfo\PlayerGUIInfo.h" />
+    <ClInclude Include="guiinfo\SkinGUIInfo.h" />
+    <ClInclude Include="guiinfo\SystemGUIInfo.h" />
+    <ClInclude Include="guiinfo\VideoGUIInfo.h" />
+    <ClInclude Include="guiinfo\VisualisationGUIInfo.h" />
+    <ClInclude Include="guiinfo\WeatherGUIInfo.h" />
+    <ClInclude Include="GUIKeyboard.h" />
+    <ClInclude Include="GUIKeyboardFactory.h" />
+    <ClInclude Include="GUILabel.h" />
+    <ClInclude Include="GUILabelControl.h" />
+    <ClInclude Include="GUIListContainer.h" />
+    <ClInclude Include="GUIListGroup.h" />
+    <ClInclude Include="GUIListItem.h" />
+    <ClInclude Include="GUIListItemLayout.h" />
+    <ClInclude Include="GUIListLabel.h" />
+    <ClInclude Include="GUIMessage.h" />
+    <ClInclude Include="GUIMoverControl.h" />
+    <ClInclude Include="GUIMultiImage.h" />
+    <ClInclude Include="GUIPanelContainer.h" />
+    <ClInclude Include="GUIProgressControl.h" />
+    <ClInclude Include="GUIRadioButtonControl.h" />
+    <ClInclude Include="GUIRenderingControl.h" />
+    <ClInclude Include="GUIResizeControl.h" />
+    <ClInclude Include="GUIRSSControl.h" />
+    <ClInclude Include="GUIScrollBarControl.h" />
+    <ClInclude Include="GUISettingsSliderControl.h" />
+    <ClInclude Include="GUISliderControl.h" />
+    <ClInclude Include="GUISound.h" />
+    <ClInclude Include="GUISpinControl.h" />
+    <ClInclude Include="GUISpinControlEx.h" />
+    <ClInclude Include="GUIStaticItem.h" />
+    <ClInclude Include="GUITextBox.h" />
+    <ClInclude Include="GUITextLayout.h" />
+    <ClInclude Include="GUITexture.h" />
+    <ClInclude Include="GUITextureD3D9.h" />
+    <ClInclude Include="GUIToggleButtonControl.h" />
+    <ClInclude Include="GUIVideoControl.h" />
+    <ClInclude Include="GUIVisualisationControl.h" />
+    <ClInclude Include="GUIWindow.h" />
+    <ClInclude Include="GUIWindowManager.h" />
+    <ClInclude Include="GUIWrappingListContainer.h" />
+    <ClInclude Include="IAudioDeviceChangedCallback.h" />
+    <ClInclude Include="IDirtyRegionSolver.h" />
+    <ClInclude Include="IGUIContainer.h" />
+    <ClInclude Include="IMsgTargetCallback.h" />
+    <ClInclude Include="include.h" />
+    <ClInclude Include="IRenderingCallback.h" />
+    <ClInclude Include="ISliderCallback.h" />
+    <ClInclude Include="IWindowManagerCallback.h" />
+    <ClInclude Include="listproviders\DirectoryProvider.h" />
+    <ClInclude Include="listproviders\IListProvider.h" />
+    <ClInclude Include="listproviders\MultiProvider.h" />
+    <ClInclude Include="listproviders\StaticProvider.h" />
+    <ClInclude Include="LocalizeStrings.h" />
+    <ClInclude Include="TextureBundle.h" />
+    <ClInclude Include="TextureD3D9.h" />
+    <ClInclude Include="TextureManager.h" />
+    <ClInclude Include="Tween.h" />
+    <ClInclude Include="VisibleEffect.h" />
+    <ClInclude Include="WindowIDs.h" />
+    <ClInclude Include="XBTF.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

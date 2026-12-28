@@ -19,7 +19,11 @@
  */
 
 #include "GraphicContext.h"
+#ifdef __XBOX_360__
+#include "XB360VideoConfig.h"
+#else
 #include "XBVideoConfig.h"
+#endif
 #include "application/Application.h"
 #include "messaging/ApplicationMessenger.h"
 #include "guilib/GUIAudioManager.h"
@@ -48,7 +52,11 @@ CGraphicContext::CGraphicContext(void) :
   m_iScreenHeight(576),
   m_pd3dDevice(NULL),
   m_pd3dParams(NULL),
+#ifdef __XBOX_360__
+  m_stateBlock(NULL),
+#else
   m_stateBlock(0xffffffff),
+#endif
   m_maxTextureSize(4096),
   m_strMediaDir(""),
   m_bCalibrating(false),
@@ -60,6 +68,14 @@ CGraphicContext::CGraphicContext(void) :
 
 CGraphicContext::~CGraphicContext(void)
 {
+#ifdef __XBOX_360__
+  while (m_viewStack.size())
+  {
+    D3DVIEWPORT9 *viewport = m_viewStack.top();
+    m_viewStack.pop();
+    if (viewport) delete viewport;
+  }
+#else
   if (m_stateBlock != 0xffffffff)
   {
     Get3DDevice()->DeleteStateBlock(m_stateBlock);
@@ -70,13 +86,20 @@ CGraphicContext::~CGraphicContext(void)
     m_viewStack.pop();
     if (viewport) delete viewport;
   }
+#endif
 }
 
-
+#ifdef __XBOX_360__
+void CGraphicContext::SetD3DDevice(LPDIRECT3DDEVICE9 p3dDevice)
+{
+  m_pd3dDevice = p3dDevice;
+}
+#else
 void CGraphicContext::SetD3DDevice(LPDIRECT3DDEVICE8 p3dDevice)
 {
   m_pd3dDevice = p3dDevice;
 }
+#endif
 
 void CGraphicContext::SetD3DParameters(D3DPRESENT_PARAMETERS *p3dParams)
 {
@@ -170,8 +193,13 @@ void CGraphicContext::ClipRect(CRect &vertex, CRect &texture, CRect *texture2)
 
 bool CGraphicContext::SetViewPort(float fx, float fy , float fwidth, float fheight, bool intersectPrevious /* = false */)
 {
+#ifdef __XBOX_360__
+  D3DVIEWPORT9 newviewport;
+  D3DVIEWPORT9 *oldviewport = new D3DVIEWPORT9;
+#else
   D3DVIEWPORT8 newviewport;
   D3DVIEWPORT8 *oldviewport = new D3DVIEWPORT8;
+#endif
   Get3DDevice()->GetViewport(oldviewport);
   // transform coordinates - we may have a rotation which changes the positioning of the
   // minimal and maximal viewport extents.  We currently go to the maximal extent.
@@ -258,7 +286,11 @@ bool CGraphicContext::SetViewPort(float fx, float fy , float fwidth, float fheig
 void CGraphicContext::RestoreViewPort()
 {
   if (m_viewStack.size() <= 1) return;
+#ifdef __XBOX_360__
+  D3DVIEWPORT9 *oldviewport = (D3DVIEWPORT9*)m_viewStack.top();
+#else
   D3DVIEWPORT8 *oldviewport = (D3DVIEWPORT8*)m_viewStack.top();
+#endif
   m_viewStack.pop();
   Get3DDevice()->SetViewport(oldviewport);
 
@@ -277,6 +309,7 @@ void CGraphicContext::RestoreViewPort()
 
 void CGraphicContext::SetScissors(const CRect &rect)
 {
+#ifndef __XBOX_360__
   if (!m_pd3dDevice)
     return;
 
@@ -289,10 +322,12 @@ void CGraphicContext::SetScissors(const CRect &rect)
   scissor.x2 = MathUtils::round_int(m_scissors.x2);
   scissor.y2 = MathUtils::round_int(m_scissors.y2);
   m_pd3dDevice->SetScissors(1, TRUE, &scissor);
+#endif
 }
 
 void CGraphicContext::ResetScissors()
 {
+#ifndef __XBOX_360__
   if (!m_pd3dDevice)
     return;
 
@@ -304,6 +339,7 @@ void CGraphicContext::ResetScissors()
   scissor.x2 = CDisplaySettings::GetInstance().GetCurrentResolutionInfo().iWidth;
   scissor.y2 = CDisplaySettings::GetInstance().GetCurrentResolutionInfo().iHeight;
   m_pd3dDevice->SetScissors(0, FALSE, &scissor);
+#endif
 }
 
 const CRect& CGraphicContext::GetViewWindow() const
@@ -336,8 +372,10 @@ void CGraphicContext::ClipToViewWindow()
   if (m_videoRect.y2 > m_iScreenHeight) clip.y2 = m_iScreenHeight;
   if (clip.x2 < clip.x1) clip.x2 = clip.x1 + 1;
   if (clip.y2 < clip.y1) clip.y2 = clip.y1 + 1;
+#ifndef __XBOX_360__
 #ifdef HAS_XBOX_D3D
   m_pd3dDevice->SetScissors(1, FALSE, &clip);
+#endif
 #endif
 }
 
@@ -390,11 +428,13 @@ void CGraphicContext::GetAllowedResolutions(vector<RESOLUTION> &res, bool bAllow
   {
     res.push_back(RES_PAL_4x3);
     if (bCanDoWidescreen) res.push_back(RES_PAL_16x9);
+#ifndef __XBOX_360__
     if (bAllowPAL60 && g_videoConfig.HasPAL60())
     {
       res.push_back(RES_PAL60_4x3);
       if (bCanDoWidescreen) res.push_back(RES_PAL60_16x9);
     }
+#endif
   }
   if (g_videoConfig.HasNTSC())
   {
@@ -456,12 +496,13 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
   interval = 0;
 #endif
 
+#ifndef __XBOX_360__
   if (interval != m_pd3dParams->FullScreen_PresentationInterval)
   {
     m_pd3dParams->FullScreen_PresentationInterval = interval;
     NeedReset = true;
   }
-
+#endif
 
   if (NeedZ != m_pd3dParams->EnableAutoDepthStencil)
   {
@@ -474,13 +515,17 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
     m_pd3dParams->BackBufferWidth = CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth;
     m_pd3dParams->BackBufferHeight = CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight;
     m_pd3dParams->Flags = CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags;
+#ifndef __XBOX_360__
     m_pd3dParams->Flags |= D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+#endif
 
     if (res == RES_HDTV_1080i || res == RES_HDTV_720p || m_bFullScreenVideo)
       m_pd3dParams->BackBufferCount = 1;
     else
       m_pd3dParams->BackBufferCount = 2;
-
+#ifdef __XBOX_360__
+    m_pd3dParams->FullScreen_RefreshRateInHz = 0;
+#else
     if (res == RES_PAL60_4x3 || res == RES_PAL60_16x9)
     {
       if (m_pd3dParams->BackBufferWidth <= 720 && m_pd3dParams->BackBufferHeight <= 480)
@@ -496,6 +541,7 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
     {
       m_pd3dParams->FullScreen_RefreshRateInHz = 0;
     }
+#endif
   }
   Lock();
   if (m_pd3dDevice)
@@ -515,7 +561,9 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res, BOOL NeedZ, boo
 
     m_iScreenWidth = m_pd3dParams->BackBufferWidth;
     m_iScreenHeight = m_pd3dParams->BackBufferHeight;
+#ifndef __XBOX_360__
     m_bWidescreen = (m_pd3dParams->Flags & D3DPRESENTFLAG_WIDESCREEN) != 0;
+#endif
   }
   if ((CDisplaySettings::GetInstance().GetResolutionInfo(m_Resolution).iWidth != CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth) || (CDisplaySettings::GetInstance().GetResolutionInfo(m_Resolution).iHeight != CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight))
   {
@@ -553,7 +601,7 @@ void CGraphicContext::SetScreenFilters(bool useFullScreenFilters)
   {
     // These are only valid here and nowhere else
     // set soften on/off
-#ifdef HAS_XBOX_D3D
+#if defined(HAS_XBOX_D3D) && !defined(__XBOX_360__) // TODO: Set filter for xbox 360
     m_pd3dDevice->SetSoftDisplayFilter(useFullScreenFilters ? CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOPLAYER_SOFTEN) : CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(CSettings::SETTING_VIDEOSCREEN_SOFTEN));
     m_pd3dDevice->SetFlickerFilter(useFullScreenFilters ? CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_VIDEOPLAYER_FLICKER) : CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(CSettings::SETTING_VIDEOSCREEN_FLICKERFILTER));
 #endif
@@ -579,8 +627,10 @@ void CGraphicContext::ResetOverscan(RESOLUTION res, OVERSCAN &overscan)
   case RES_HDTV_480p_4x3:
   case RES_NTSC_16x9:
   case RES_NTSC_4x3:
+#ifndef __XBOX_360__
   case RES_PAL60_16x9:
   case RES_PAL60_4x3:
+#endif
     overscan.right = 720;
     overscan.bottom = 480;
     break;
@@ -605,66 +655,83 @@ void CGraphicContext::ResetScreenParameters(RESOLUTION res)
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.965 * 1080);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 1920;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 1080;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED | D3DPRESENTFLAG_WIDESCREEN;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 1.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 1.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "1080i 16:9";
     break;
   case RES_HDTV_720p:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.965 * 720);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 1280;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 720;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_PROGRESSIVE | D3DPRESENTFLAG_WIDESCREEN;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 1.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 1.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "720p 16:9";
     break;
   case RES_HDTV_480p_4x3:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.9 * 480);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 480;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_PROGRESSIVE;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "480p 4:3";
     break;
   case RES_HDTV_480p_16x9:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.965 * 480);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 480;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_PROGRESSIVE | D3DPRESENTFLAG_WIDESCREEN;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f*4.0f / 3.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f*4.0f / 3.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "480p 16:9";
     break;
   case RES_NTSC_4x3:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.9 * 480);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 480;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "NTSC 4:3";
     break;
   case RES_NTSC_16x9:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.965 * 480);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 480;
+#ifndef __XBOX_360__
     CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED | D3DPRESENTFLAG_WIDESCREEN;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f*4.0f / 3.0f;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f*4.0f / 3.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "NTSC 16:9";
     break;
   case RES_PAL_4x3:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.9 * 576);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 576;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 128.0f / 117.0f;
+#ifndef __XBOX_360__
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 128.0f / 117.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "PAL 4:3";
     break;
   case RES_PAL_16x9:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.965 * 576);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iHeight = 576;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED | D3DPRESENTFLAG_WIDESCREEN;
-    CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 128.0f / 117.0f*4.0f / 3.0f;
+#ifndef __XBOX_360__
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).dwFlags = D3DPRESENTFLAG_INTERLACED | D3DPRESENTFLAG_WIDESCREEN;
+#endif
+	CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 128.0f / 117.0f*4.0f / 3.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "PAL 16:9";
     break;
+#ifndef __XBOX_360__
   case RES_PAL60_4x3:
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iSubtitles = (int)(0.9 * 480);
     CDisplaySettings::GetInstance().GetResolutionInfo(res).iWidth = 720;
@@ -681,6 +748,7 @@ void CGraphicContext::ResetScreenParameters(RESOLUTION res)
     CDisplaySettings::GetInstance().GetResolutionInfo(res).fPixelRatio = 4320.0f / 4739.0f*4.0f / 3.0f;
     CDisplaySettings::GetInstance().GetResolutionInfo(res).strMode = "PAL60 16:9";
     break;
+#endif
   default:
     break;
   }
@@ -703,24 +771,43 @@ void CGraphicContext::Clear(UTILS::COLOR::Color color)
 
 void CGraphicContext::CaptureStateBlock()
 {
+#ifdef __XBOX_360__
+  if (m_stateBlock != NULL)
+  {
+	  IDirect3DStateBlock9_Release(m_stateBlock);
+  }
+#else
   if (m_stateBlock != 0xffffffff)
   {
     Get3DDevice()->DeleteStateBlock(m_stateBlock);
   }
+#endif
 
   if (D3D_OK != Get3DDevice()->CreateStateBlock(D3DSBT_PIXELSTATE, &m_stateBlock))
   {
+#ifdef __XBOX_360__
+    // Creation failure
+    m_stateBlock = NULL;
+#else
     // Creation failure
     m_stateBlock = 0xffffffff;
+#endif
   }
 }
 
 void CGraphicContext::ApplyStateBlock()
 {
+#ifdef __XBOX_360__
+  if (m_stateBlock == NULL)
+  {
+    IDirect3DStateBlock9_Apply(m_stateBlock);
+  }
+#else
   if (m_stateBlock != 0xffffffff)
   {
     Get3DDevice()->ApplyStateBlock(m_stateBlock);
   }
+#endif
 }
 
 const RESOLUTION_INFO CGraphicContext::GetResInfo(RESOLUTION res) const
@@ -882,6 +969,7 @@ CRect CGraphicContext::GenerateAABB(const CRect &rect) const
 
 void CGraphicContext::UpdateCameraPosition(const CPoint &camera)
 {
+#ifndef __XBOX_360__
   // NOTE: This routine is currently called (twice) every time there is a <camera>
   //       tag in the skin.  It actually only has to be called before we render
   //       something, so another option is to just save the camera coordinates
@@ -917,6 +1005,7 @@ void CGraphicContext::UpdateCameraPosition(const CPoint &camera)
   D3DXMATRIX mtxProjection;
   D3DXMatrixPerspectiveOffCenterLH(&mtxProjection, (-w - offset.x)*0.5f, (w - offset.x)*0.5f, (-h + offset.y)*0.5f, (h + offset.y)*0.5f, h, 100*h);
   m_pd3dDevice->SetTransform(D3DTS_PROJECTION, &mtxProjection);
+#endif
 }
 
 bool CGraphicContext::RectIsAngled(float x1, float y1, float x2, float y2) const

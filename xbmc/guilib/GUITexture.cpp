@@ -14,7 +14,11 @@
 #include "utils/StringUtils.h"
 #include "windowing/GraphicContext.h"
 
-#include "GUITextureD3D.h"
+#ifdef __XBOX_360__
+#include "GUITextureD3D9.h"
+#else
+#include "GUITextureD3D8.h"
+#endif
 
 #include <stdexcept>
 
@@ -35,16 +39,30 @@ CTextureInfo::CTextureInfo(const std::string &file):
 CGUITexture* CGUITexture::CreateTexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
 {
-  return CGUITextureD3D::CreateTexture(posX, posY, width, height, texture);
+#ifdef __XBOX_360__
+  return CGUITextureD3D9::CreateTexture(posX, posY, width, height, texture);
+#else
+  return CGUITextureD3D8::CreateTexture(posX, posY, width, height, texture);
+#endif
 }
 
+#ifdef __XBOX_360__
 void CGUITexture::DrawQuad(const CRect& coords,
                            UTILS::COLOR::Color color,
-                           CTexture* texture,
+                           CTextureD3D9* texture,
                            const CRect* texCoords)
 {
-  CGUITextureD3D::DrawQuad(coords, color, texture, texCoords);
+  CGUITextureD3D9::DrawQuad(coords, color, texture, texCoords);
 }
+#else
+void CGUITexture::DrawQuad(const CRect& coords,
+                           UTILS::COLOR::Color color,
+                           CTextureD3D8* texture,
+                           const CRect* texCoords)
+{
+  CGUITextureD3D8::DrawQuad(coords, color, texture, texCoords);
+}
+#endif
 
 CGUITexture::CGUITexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)

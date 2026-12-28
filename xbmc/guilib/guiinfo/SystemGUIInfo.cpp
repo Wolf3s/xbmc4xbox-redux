@@ -11,7 +11,11 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPowerHandling.h"
+#ifdef __XBOX_360__
+#include "application/ApplicationXbox360.h"
+#else
 #include "application/ApplicationXbox.h"
+#endif
 #include "FileItem.h"
 #include "GUIPassword.h"
 #include "LangInfo.h"
@@ -41,7 +45,11 @@
 #include "windowing/WinSystem.h"
 #include "windows/GUIMediaWindow.h"
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h"
+#else
 #include "platform/xbox/PlatformDefs.h"
+#endif
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
@@ -54,6 +62,7 @@ CSystemGUIInfo::CSystemGUIInfo()
 
 std::string CSystemGUIInfo::GetSystemHeatInfo(int info) const
 {
+#ifndef __XBOX_360__
   if (CTimeUtils::GetFrameTime() - m_lastSysHeatInfoTime >= SYSTEM_HEAT_UPDATE_INTERVAL)
   {
     m_lastSysHeatInfoTime = CTimeUtils::GetFrameTime();
@@ -61,6 +70,7 @@ std::string CSystemGUIInfo::GetSystemHeatInfo(int info) const
     m_gpuTemp = CFanController::Instance()->GetGPUTemp();
     m_cpuTemp = CFanController::Instance()->GetCPUTemp();
   }
+#endif
 
   std::string text;
   switch(info)
@@ -75,8 +85,13 @@ std::string CSystemGUIInfo::GetSystemHeatInfo(int info) const
     case SYSTEM_CPU_USAGE:
     {
       CApplicationComponents &components = CServiceBroker::GetAppComponents();
+#ifdef __XBOX_360__
+      const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+      text = StringUtils::Format("%2.0f%%", appXbox360->GetCPUUsage());
+#else
       const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
       text = StringUtils::Format("%2.0f%%", appXbox->GetCPUUsage());
+#endif
       break;
     }
   }
@@ -313,8 +328,13 @@ bool CSystemGUIInfo::GetLabel(std::string& value, const CFileItem *item, int con
     case SYSTEM_GET_CORE_USAGE:
     {
       CApplicationComponents &components = CServiceBroker::GetAppComponents();
+#ifdef __XBOX_360__
+      const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+      value = StringUtils::Format("%4.2f", appXbox360->GetCPUUsage());
+#else
       const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
       value = StringUtils::Format("%4.2f", appXbox->GetCPUUsage());
+#endif
       return true;
     }
     case SYSTEM_RENDER_VENDOR:
@@ -404,8 +424,13 @@ bool CSystemGUIInfo::GetInt(int& value, const CGUIListItem *gitem, int contextWi
     case SYSTEM_CPU_USAGE:
     {
       CApplicationComponents &components = CServiceBroker::GetAppComponents();
+#ifdef __XBOX_360__
+      const boost::shared_ptr<CApplicationXbox360> appXbox360 = components.GetComponent<CApplicationXbox360>();
+      value = static_cast<int>(appXbox360->GetCPUUsage());
+#else
       const boost::shared_ptr<CApplicationXbox> appXbox = components.GetComponent<CApplicationXbox>();
       value = static_cast<int>(appXbox->GetCPUUsage());
+#endif
       return true;
     }
     case SYSTEM_BATTERY_LEVEL:

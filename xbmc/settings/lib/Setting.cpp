@@ -643,7 +643,7 @@ std::string CSettingList::toString(const SettingList &values) const
   std::vector<std::string> strValues;
   for (SettingList::const_iterator value = values.begin(); value != values.end(); ++value)
   {
-    if (value != NULL)
+    if (value != values.end())
       strValues.push_back((*value)->ToString());
   }
 

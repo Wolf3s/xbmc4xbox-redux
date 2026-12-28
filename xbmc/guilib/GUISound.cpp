@@ -48,7 +48,11 @@ typedef struct
 CGUISound::CGUISound(const std::string& strFile)
 {
   m_strFile = strFile;
+#ifdef __XBOX_360__
+  m_pSourceVoice = NULL;
+#else
   m_soundBuffer = NULL;
+#endif
 }
 
 CGUISound::~CGUISound()
@@ -62,10 +66,15 @@ bool CGUISound::Load()
   LPBYTE pbData=NULL;
   WAVEFORMATEX wfx;
   int size=0;
+
+#ifdef __XBOX_360__
+  bool bReady=LoadWav(m_strFile, &wfx, &pbData, &size);
+#else
   if (!LoadWav(m_strFile, &wfx, &pbData, &size))
     return false;
 
   bool bReady=(CreateBuffer(&wfx, size) && FillBuffer(pbData, size));
+#endif
 
   if (!bReady)
     FreeBuffer();
@@ -77,27 +86,57 @@ bool CGUISound::Load()
 
 bool CGUISound::LoadOnDemand()
 {
+#ifdef __XBOX_360__
+  if (m_pSourceVoice == NULL)
+    return Load();
+#else
   if (m_soundBuffer == NULL)
     return Load();
+#endif
   return true;
 }
 
 // \brief Starts playback of the sound
 void CGUISound::Play()
 {
+#ifdef __XBOX_360__
+  if (m_pSourceVoice) {
+	// Fill our temp buffer
+	XAUDIO2_BUFFER buffer = {0};
+	buffer.Flags = XAUDIO2_END_OF_STREAM;
+	buffer.pAudioData = m_pbWaveData;
+	buffer.AudioBytes = m_dwWaveSize;
+
+	m_pSourceVoice->SubmitSourceBuffer(&buffer);
+	m_pSourceVoice->SetVolume(m_fVolume);
+	m_pSourceVoice->Start(0);
+  }
+#else
   if (m_soundBuffer)
     m_soundBuffer->Play(0, 0, DSBPLAY_FROMSTART);
+#endif
 }
 
 // \brief returns true if the sound is playing
 bool CGUISound::IsPlaying()
 {
+#ifdef __XBOX_360__
+  if (m_pSourceVoice)
+  {
+	XAUDIO2_VOICE_STATE state;
+	m_pSourceVoice->GetState(&state);
+
+	if(state.BuffersQueued > 0)
+		return true;
+  }
+#else
   if (m_soundBuffer)
   {
     DWORD dwStatus;
     m_soundBuffer->GetStatus(&dwStatus);
     return (dwStatus & DSBSTATUS_PLAYING);
   }
+#endif
 
   return false;
 }
@@ -105,21 +144,33 @@ bool CGUISound::IsPlaying()
 // \brief Stops playback if the sound
 void CGUISound::Stop()
 {
+#ifdef __XBOX_360__
+	if(m_pSourceVoice) {
+		m_pSourceVoice->DestroyVoice();
+	}
+#else
   if (m_soundBuffer)
   {
     m_soundBuffer->StopEx( 0, DSBSTOPEX_IMMEDIATE );
 
     while(IsPlaying()) {}
   }
+#endif
 }
 
 // \brief Sets the volume of the sound
 void CGUISound::SetVolume(float level)
 {
+#ifdef __XBOX_360__
+  if (m_pSourceVoice)
+	m_pSourceVoice->SetVolume(IDirectSoundRenderer::ConvertVolumeToDSVolume(level));
+#else
   if (m_soundBuffer)
     m_soundBuffer->SetVolume(IDirectSoundRenderer::ConvertVolumeToDSVolume(level));
+#endif
 }
 
+#ifndef __XBOX_360__
 bool CGUISound::CreateBuffer(LPWAVEFORMATEX wfx, int iLength)
 {
   //  Use a volume pair preset
@@ -183,13 +234,20 @@ bool CGUISound::FillBuffer(LPBYTE pbData, int iLength)
 
   return false;
 }
+#endif
 
 void CGUISound::FreeBuffer()
 {
   if (IsPlaying())
     Stop();
 
+#ifdef __XBOX_360__
+  if(m_pbWaveData)
+	SAFE_DELETE_ARRAY(m_pbWaveData);
+  m_pSourceVoice->DestroyVoice();
+#else
   SAFE_RELEASE(m_soundBuffer);
+#endif
 }
 
 bool CGUISound::LoadWav(const std::string& strFile, WAVEFORMATEX* wfx, LPBYTE* ppWavData, int* pDataSize)

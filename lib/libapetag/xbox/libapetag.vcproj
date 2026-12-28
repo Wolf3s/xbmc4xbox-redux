@@ -78,22 +78,22 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm;asmx"
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}">
 			<File
-				RelativePath=".\apetaglib.c">
+				RelativePath="..\apetaglib.c">
 			</File>
 			<File
-				RelativePath=".\file_io.c">
+				RelativePath="..\file_io.c">
 			</File>
 			<File
-				RelativePath=".\id3v2_read.c">
+				RelativePath="..\id3v2_read.c">
 			</File>
 			<File
-				RelativePath=".\info_mac.c">
+				RelativePath="..\info_mac.c">
 			</File>
 			<File
-				RelativePath=".\info_mpc.c">
+				RelativePath="..\info_mpc.c">
 			</File>
 			<File
-				RelativePath=".\is_tag.c">
+				RelativePath="..\is_tag.c">
 			</File>
 		</Filter>
 		<Filter
@@ -101,25 +101,25 @@
 			Filter="h;hpp;hxx;hm;inl;inc;xsd"
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
-				RelativePath=".\apetaglib.h">
+				RelativePath="..\apetaglib.h">
 			</File>
 			<File
-				RelativePath=".\file_io.h">
+				RelativePath="..\file_io.h">
 			</File>
 			<File
-				RelativePath=".\genres.h">
+				RelativePath="..\genres.h">
 			</File>
 			<File
-				RelativePath=".\id3v2_read.h">
+				RelativePath="..\id3v2_read.h">
 			</File>
 			<File
-				RelativePath=".\info_mac.h">
+				RelativePath="..\info_mac.h">
 			</File>
 			<File
-				RelativePath=".\info_mpc.h">
+				RelativePath="..\info_mpc.h">
 			</File>
 			<File
-				RelativePath=".\is_tag.h">
+				RelativePath="..\is_tag.h">
 			</File>
 		</Filter>
 	</Files>

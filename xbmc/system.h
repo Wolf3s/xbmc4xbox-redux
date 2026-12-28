@@ -22,12 +22,16 @@
 
 #define DEBUG_KEYBOARD
 #include <xtl.h>
+#ifndef __XBOX_360__
 #include <xvoice.h>
+#endif
 #include <xonline.h>
 
 #define HAS_XBOX_D3D
 #define HAS_RAM_CONTROL
+#ifndef __XBOX_360__
 #define HAS_XFONT
+#endif
 #define HAS_FILESYSTEM
 #define HAS_FILESYSTEM_CDDA
 #define HAS_FILESYSTEM_SMB
@@ -35,7 +39,11 @@
 #define HAS_GAMEPAD
 #define HAS_IR_REMOTE
 #define HAS_OPTICAL_DRIVE
-#define HAS_XBOX_HARDWARE
+#ifdef __XBOX_360__
+#define HAS_XBOX_360_HARDWARE
+#else
+#define HAS_XBOX_360_HARDWARE
+#endif
 #define HAS_XBOX_NETWORK
 #define HAS_VIDEO_PLAYBACK
 #define HAS_FTP_SERVER
@@ -47,8 +55,10 @@
 #define HAS_SCREENSAVER
 #define HAS_MIKMOD
 #define HAS_UPNP
+#ifndef __XBOX_360__ // TODO: Add the undocumented too for xbox 360
 #define HAS_LCD
 #define HAS_UNDOCUMENTED
+#endif
 #define HAS_CDDA_RIPPER
 #define HAS_PYTHON
 #define HAS_EVENT_SERVER
@@ -75,5 +85,9 @@ WINBASEAPI BOOL WINAPI QueryPerformanceFrequencyXbox(LARGE_INTEGER *lpFrequency)
 #define SAFE_DELETE_ARRAY(p) { delete[] (p);   (p)=NULL; }
 #define SAFE_RELEASE(p)      { if(p) { (p)->Release(); (p)=NULL; } }
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/PlatformDefs.h"
+#else
 #include "platform/xbox/PlatformDefs.h"
+#endif
 #include "svn_rev.h"

@@ -21,7 +21,12 @@
  *
  */
 
+#ifdef __XBOX_360__
+#include "XBox360Renderer.h"
+#else
 #include "XBoxRenderer.h"
+#endif
+
 
 //const DWORD FVF_YV12VERTEX = D3DFVF_XYZRHW|D3DFVF_TEX3;
 

@@ -16,7 +16,11 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#ifdef __XBOX_360__
+#include "cores/VideoRenderers/XBox360Renderer.h"
+#else
 #include "cores/VideoRenderers/XBoxRenderer.h"
+#endif
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/LocalizeStrings.h"

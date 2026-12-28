@@ -9,6 +9,9 @@
 #pragma once
 
 #include <xtl.h>
+#ifdef __XBOX_360__
+#include <xaudio2.h>
+#endif
 
 #include "cores/AudioEngine/Interfaces/IAudioCallback.h"
 
@@ -33,8 +36,10 @@ public:
   virtual HRESULT Resume() = 0;
   virtual DWORD GetChunkLen() = 0;
 
+#ifndef __XBOX_360__ // TODO: Refactor this
   virtual LONG GetMinimumVolume() const = 0;
   virtual LONG GetMaximumVolume() const = 0;
+#endif
   virtual LONG GetCurrentVolume() const = 0;
   virtual void Mute(bool bMute) = 0;
   virtual HRESULT SetCurrentVolume(float volume) = 0;

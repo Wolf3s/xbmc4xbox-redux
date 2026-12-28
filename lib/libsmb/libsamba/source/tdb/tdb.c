@@ -239,6 +239,8 @@ static int tdb_brlock(TDB_CONTEXT *tdb, tdb_off offset,
 		return 0;
 
 	OutputDebugString("Todo: tdb_brlock\n");
+	
+    #pragma message ("Todo: " __FUNCTION__)
 #else if
 	struct flock fl;
 	int ret;

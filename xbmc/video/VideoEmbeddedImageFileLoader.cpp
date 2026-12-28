@@ -9,7 +9,11 @@
 #include "VideoEmbeddedImageFileLoader.h"
 
 #include "FileItem.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "utils/EmbeddedArt.h"
 #include "utils/StringUtils.h"
 #include "video/VideoInfoTag.h"
@@ -47,14 +51,28 @@ bool GetEmbeddedThumb(const std::string& path, const std::string& type, Embedded
 }
 } // namespace
 
-boost::movelib::unique_ptr<CTexture> CVideoEmbeddedImageFileLoader::Load(const std::string& specialType,
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> CVideoEmbeddedImageFileLoader::Load(const std::string& specialType,
                                                               const std::string& filePath,
                                                               unsigned int preferredWidth,
                                                               unsigned int preferredHeight) const
 {
   EmbeddedArt art;
   if (GetEmbeddedThumb(filePath, specialType.substr(6), art))
-    return CTexture::LoadFromFileInMemory(&art.m_data[0], art.m_size, art.m_mime, preferredWidth,
+    return CTextureD3D9::LoadFromFileInMemory(&art.m_data[0], art.m_size, art.m_mime, preferredWidth,
                                           preferredHeight);
-  return boost::movelib::unique_ptr<CTexture>();
+  return boost::movelib::unique_ptr<CTextureD3D9>();
 }
+#else
+boost::movelib::unique_ptr<CTextureD3D8> CVideoEmbeddedImageFileLoader::Load(const std::string& specialType,
+                                                              const std::string& filePath,
+                                                              unsigned int preferredWidth,
+                                                              unsigned int preferredHeight) const
+{
+  EmbeddedArt art;
+  if (GetEmbeddedThumb(filePath, specialType.substr(6), art))
+    return CTextureD3D8::LoadFromFileInMemory(&art.m_data[0], art.m_size, art.m_mime, preferredWidth,
+                                          preferredHeight);
+  return boost::movelib::unique_ptr<CTextureD3D8>();
+}
+#endif

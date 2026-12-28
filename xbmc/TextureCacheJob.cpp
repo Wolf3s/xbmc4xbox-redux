@@ -15,7 +15,11 @@
 #include "URL.h"
 #include "commons/ilog.h"
 #include "filesystem/File.h"
-#include "guilib/Texture.h"
+#ifdef __XBOX_360__
+#include "guilib/TextureD3D9.h"
+#else
+#include "guilib/TextureD3D8.h"
+#endif
 #include "imagefiles/SpecialImageLoaderFactory.h"
 #include "pictures/Picture.h"
 #include "settings/Settings.h"
@@ -100,7 +104,11 @@ bool ShouldCheckForChanges(const std::string& additional_info, const std::string
 }
 } // namespace
 
-bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_texture)
+#ifdef __XBOX_360__
+bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTextureD3D9>* out_texture)
+#else
+bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTextureD3D8>* out_texture)
+#endif
 {
   // unwrap the URL as required
   std::string additional_info;
@@ -123,7 +131,11 @@ bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_te
     }
   }
 
-  boost::movelib::unique_ptr<CTexture> texture = LoadImage(image, width, height, additional_info, true);
+#ifdef __XBOX_360__
+  boost::movelib::unique_ptr<CTextureD3D9> texture = LoadImage(image, width, height, additional_info, true);
+#else
+  boost::movelib::unique_ptr<CTextureD3D8> texture = LoadImage(image, width, height, additional_info, true);
+#endif
   if (texture)
   {
     if (texture->HasAlpha())
@@ -140,10 +152,15 @@ bool CTextureCacheJob::CacheTexture(boost::movelib::unique_ptr<CTexture>* out_te
       m_details.width = width;
       m_details.height = height;
       if (out_texture) // caller wants the texture
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
       { // load cached image
         texture.reset();
-        *out_texture = CTexture::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+        *out_texture = CTextureD3D8::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+      }
+#elif defined(__XBOX_360__)
+      { // load cached image
+        texture.reset();
+        *out_texture = CTextureD3D9::LoadFromFile(CTextureCache::GetCachedPath(m_details.file), width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
       }
 #else
         *out_texture = boost::move(texture);
@@ -198,17 +215,29 @@ std::string CTextureCacheJob::DecodeImageURL(const std::string &url, unsigned in
   return image;
 }
 
-boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::string& image,
+#ifdef __XBOX_360__
+boost::movelib::unique_ptr<CTextureD3D9> CTextureCacheJob::LoadImage(const std::string& image,
                                                       unsigned int width,
                                                       unsigned int height,
                                                       const std::string& additional_info,
                                                       bool requirePixels)
+#else
+boost::movelib::unique_ptr<CTextureD3D8> CTextureCacheJob::LoadImage(const std::string& image,
+                                                      unsigned int width,
+                                                      unsigned int height,
+                                                      const std::string& additional_info,
+                                                      bool requirePixels)
+#endif
 {
   if (!additional_info.empty())
   {
     IMAGE_FILES::CSpecialImageLoaderFactory specialImageLoader;
-    boost::movelib::unique_ptr<CTexture> texture = specialImageLoader.Load(additional_info, image, width, height);
-    if (texture)
+#ifdef __XBOX_360__
+    boost::movelib::unique_ptr<CTextureD3D9> texture = specialImageLoader.Load(additional_info, image, width, height);
+#else
+    boost::movelib::unique_ptr<CTextureD3D8> texture = specialImageLoader.Load(additional_info, image, width, height);
+#endif
+	if (texture)
       return boost::move(texture);
   }
 
@@ -219,8 +248,13 @@ boost::movelib::unique_ptr<CTexture> CTextureCacheJob::LoadImage(const std::stri
       && !StringUtils::StartsWithNoCase(file.GetMimeType(), "image/") && !StringUtils::EqualsNoCase(file.GetMimeType(), "application/octet-stream")) // ignore non-pictures
     return NULL;
 
-  boost::movelib::unique_ptr<CTexture> texture =
-      CTexture::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#ifdef __XBOX_360__
+  boost::movelib::unique_ptr<CTextureD3D9> texture =
+      CTextureD3D9::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#else
+  boost::movelib::unique_ptr<CTextureD3D8> texture =
+      CTextureD3D8::LoadFromFile(image, width, height, CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool("pictures.useexifrotation"));
+#endif
   if (!texture)
     return NULL;
 

@@ -781,6 +781,8 @@ const char* CAddonInfoBuilder::GetPlatformLibraryName(const TiXmlElement* elemen
 #else
   libraryName = element->Attribute("library_osx");
 #endif
+#elif defined(__XBOX_360__)
+  libraryName = element->Attribute("library_xbox_360");
 #elif defined(_XBOX)
   libraryName = element->Attribute("library_xbox");
 #endif

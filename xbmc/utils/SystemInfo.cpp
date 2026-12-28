@@ -43,11 +43,15 @@
 extern "C" XPP_DEVICE_TYPE XDEVICE_TYPE_IR_REMOTE_TABLE;
 #endif
 
+#ifdef __XBOX_360__
+#include "platform/xbox360/Undocumented.h"
+#else
 #include "platform/xbox/Undocumented.h"
 #include "platform/xbox/XKHDD.h"
 #include "platform/xbox/XKRC4.h"
 #include "platform/xbox/XKUtils.h"
 #include "platform/xbox/XKflash.h"
+#endif
 
 #include <conio.h>
 
@@ -63,7 +67,7 @@ bool CSysInfoJob::DoWork()
   m_info.systemTotalUptime = GetSystemUpTime(true);
   m_info.internetState     = GetInternetState();
 
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   if (!g_sysinfo.m_bRequestDone)
   {
     m_info.videoEncoder      = GetVideoEncoder();
@@ -155,6 +159,7 @@ std::string CSysInfoJob::GetVideoEncoder()
 #ifndef _XBOX
   return "GPU: " + g_Windowing.GetRenderRenderer();
 #else
+#ifndef __XBOX_360__
   int iTemp;
   if (HalReadSMBusValue(XKUtils::SMBDEV_VIDEO_ENCODER_CONNEXANT,XKUtils::VIDEO_ENCODER_CMD_DETECT,0,(LPBYTE)&iTemp)==0)
   {
@@ -172,6 +177,7 @@ std::string CSysInfoJob::GetVideoEncoder()
     return "XCALIBUR";
   }
   else
+#endif
   {
     CLog::Log(LOGDEBUG, "Video Encoder: UNKNOWN");
     return "UNKNOWN";
@@ -388,7 +394,7 @@ std::string CSysInfo::TranslateInfo(int info) const
 
 void CSysInfo::Reset()
 {
-#ifdef _XBOX
+#if defined(_XBOX) && !defined(__XBOX_360__)
   m_dvdRequest = false;
   m_hddRequest = false;
 #endif
@@ -1643,6 +1649,7 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
     case SYSTEM_USED_SPACE_PERCENT:
       bRet = g_sysinfo.GetDiskSpace("",total, totalFree, totalUsed, percentFree, percentused);
       break;
+#ifndef __XBOX_360__
     case LCD_FREE_SPACE_C:
     case SYSTEM_FREE_SPACE_C:
     case SYSTEM_USED_SPACE_C:
@@ -1796,6 +1803,7 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
     }
   }
   else
+#endif
   {
     if (shortText)
       strRet = "N/A";
@@ -1809,7 +1817,11 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
 
 std::string CSysInfo::GetUserAgent()
 {
+#ifdef __XBOX_360__
+  return "XBMC/Xbox360";
+#else
   return "XBMC/OGXbox";
+#endif
 }
 
 CJob *CSysInfo::GetJob() const

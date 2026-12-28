@@ -18,7 +18,8 @@ extern "C" {
 #define Endian_SwapLE16(X) (X)
 #define Endian_SwapLE32(X) (X)
 #else
-#error Xbox 360 is big endian! Add the from SDL_endian.h
+#define Endian_SwapBE16(X) (X)
+#define Endian_SwapBE32(X) (X)
 #endif
 
 /* Ends C function definitions when using C++ */

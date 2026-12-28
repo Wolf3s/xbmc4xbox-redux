@@ -22,6 +22,9 @@
 
 #include <string>
 #include <xtl.h>
+#ifdef __XBOX_360__ // TODO: Refactor this
+#include <xaudio2.h>
+#endif
 
 class CGUISound
 {
@@ -46,10 +49,19 @@ public:
 
 private:
   bool        LoadWav(const std::string& strFile, WAVEFORMATEX* wfx, LPBYTE* ppWavData, int* pDataSize);
+#ifndef __XBOX_360__
   bool        CreateBuffer(LPWAVEFORMATEX wfx, int iLength);
   bool        FillBuffer(LPBYTE pbData, int iLength);
+#endif
 
   std::string m_strFile;
 
+#ifdef __XBOX_360__
+  IXAudio2SourceVoice* m_pSourceVoice;
+  DWORD m_dwWaveSize;
+  BYTE* m_pbWaveData;
+  float m_fVolume;
+#else
   LPDIRECTSOUNDBUFFER m_soundBuffer;
+#endif
 };

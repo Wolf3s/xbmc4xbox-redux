@@ -28,7 +28,11 @@
 #include "application/ApplicationSkinHandling.h"
 #include "application/ApplicationStackHelper.h"
 #include "application/ApplicationVolumeHandling.h"
+#ifdef __XBOX_360__
+#include "application/ApplicationXbox360.h"
+#else
 #include "application/ApplicationXbox.h"
+#endif
 #include "cores/IPlayer.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "dialogs/GUIDialogBusy.h"
@@ -91,7 +95,11 @@
 #include "utils/SystemInfo.h"
 #include "utils/TimeUtils.h"
 #include "utils/log.h"
+#ifdef __XBOX_360__
+#include "windowing/xbox360/WinSystemXbox360.h"
+#else
 #include "windowing/xbox/WinSystemXbox.h"
+#endif
 
 #include <cmath>
 
@@ -127,7 +135,9 @@
 #include "utils/CharsetConverter.h"
 
 #include "AudioContext.h"
+#ifndef __XBOX_360__
 #include "platform/xbox/filesystem/MemoryUnitManager.h"
+#endif
 
 #include <boost/bind.hpp>
 #include <boost/move/make_unique.hpp>
@@ -150,9 +160,35 @@ using namespace XbmcThreads;
 // Atm this saves you 7 mb of memory
 #define USE_RELEASE_LIBS
 
+
+
 #ifdef HAS_LCD
 #pragma comment (lib,"lib/libXenium/XeniumSPIg.lib")
 #endif
+
+#ifdef __XBOX_360__
+#ifdef HAS_WEB_SERVER
+#pragma comment (lib,"lib/libmicrohttpd/xbox360/microhttpd.lib")
+#endif
+
+#if defined(_DEBUG) && !defined(USE_RELEASE_LIBS)
+  #pragma comment (lib,"lib/libsmb/xbox360/libsmbd.lib")      // SECTIONNAME=LIBSMB
+  #pragma comment (lib,"lib/sqLite/xbox360/libSQLite3d.lib")
+  #pragma comment (lib,"lib/libshout/xbox360/libshoutd.lib" )
+  #pragma comment (lib,"lib/libcdio/xbox360/libcdiod.lib" )
+  #pragma comment (lib,"lib/libiconv/xbox360/libiconvd.lib")
+  #pragma comment (lib,"lib/libfribidi/xbox360/libfribidid.lib")
+  #pragma comment (lib,"lib/libpcre/xbox360/libpcred.lib")
+#else
+  #pragma comment (lib,"lib/libsmb/xbox360/libsmb.lib")
+  #pragma comment (lib,"lib/sqLite/xbox360/libSQLite3.lib")
+  #pragma comment (lib,"lib/libcdio/xbox360/libcdio.lib")
+  #pragma comment (lib,"lib/libiconv/xbox360/libiconv.lib")
+  #pragma comment (lib,"lib/libfribidi/xbox360/libfribidi.lib")
+  #pragma comment (lib,"lib/libpcre/xbox360/libpcre.lib")
+#endif
+
+#else
 
 #ifdef HAS_WEB_SERVER
 #pragma comment (lib,"lib/libmicrohttpd/microhttpd.lib")
@@ -173,6 +209,7 @@ using namespace XbmcThreads;
   #pragma comment (lib,"lib/libiconv/libiconv.lib")
   #pragma comment (lib,"lib/libfribidi/libfribidi.lib")
   #pragma comment (lib,"lib/libpcre/libpcre.lib")
+#endif
 #endif
 
 CApplication::CApplication(void)
@@ -195,7 +232,11 @@ CApplication::CApplication(void)
   RegisterComponent(boost::shared_ptr<CApplicationSkinHandling>(new CApplicationSkinHandling(this, this, m_bInitializing)));
   RegisterComponent(boost::make_shared<CApplicationVolumeHandling>());
   RegisterComponent(boost::make_shared<CApplicationStackHelper>());
+#ifdef __XBOX_360__
+  RegisterComponent(boost::make_shared<CApplicationXbox360>());
+#else
   RegisterComponent(boost::make_shared<CApplicationXbox>());
+#endif
 }
 
 CApplication::~CApplication(void)
@@ -330,7 +371,11 @@ bool CApplication::Create()
     return false;
   }
 
+#ifdef __XBOX_360__
+  GetComponent<CApplicationXbox360>()->OnCreate();
+#else
   GetComponent<CApplicationXbox>()->OnCreate();
+#endif
 
   // show recovery console on fatal error instead of freezing
   CLog::Log(LOGINFO, "install unhandled exception filter");
@@ -345,7 +390,11 @@ bool CApplication::CreateGUI()
 {
   m_frameMoveGuard.lock();
 
+#ifdef __XBOX_360__
+  m_pWinSystem = CWinSystemXbox360::CreateWinSystem();
+#else
   m_pWinSystem = CWinSystemXbox::CreateWinSystem();
+#endif
   CServiceBroker::RegisterWinSystem(m_pWinSystem.get());
 
   if (!m_pWinSystem->InitWindowSystem())
@@ -446,7 +495,11 @@ void checkForAddonUpdates(CEvent& event, ADDON::AddonInfos& incompatibleAddons)
 
 bool CApplication::Initialize()
 {
+#ifdef __XBOX_360__
+  GetComponent<CApplicationXbox360>()->StartServices();
+#else
   GetComponent<CApplicationXbox>()->StartServices();
+#endif
 
   g_audioContext.SetActiveDevice(CAudioContext::DEFAULT_DEVICE);
 
@@ -1047,6 +1100,7 @@ bool CApplication::OnAction(const CAction &action)
     return true;
   }
 
+#ifndef __XBOX_360__
   if (action.GetID() == ACTION_TOGGLE_DIGITAL_ANALOG)
   {
     const boost::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
@@ -1060,6 +1114,7 @@ bool CApplication::OnAction(const CAction &action)
     }
     return true;
   }
+#endif
 
   // Check for global volume control
   if ((action.GetAmount() && (action.GetID() == ACTION_VOLUME_UP || action.GetID() == ACTION_VOLUME_DOWN)) || action.GetID() == ACTION_VOLUME_SET)
@@ -1332,7 +1387,9 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
       }
     }
 
+#ifndef __XBOX_360__
     GetComponent<CApplicationXbox>()->UpdateLCD();
+#endif
 
     CServiceBroker::GetInputManager().Process(CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog(), frameTime);
 
@@ -1576,7 +1633,11 @@ bool CApplication::Stop(int exitCode)
     if (gui)
       gui->GetAudioManager().DeInitialize();
 
+#ifdef __XBOX_360__
+    GetComponent<CApplicationXbox360>()->StopServices();
+#else
     GetComponent<CApplicationXbox>()->StopServices();
+#endif
 
     CLog::Log(LOGINFO, "Application stopped");
   }
@@ -1900,8 +1961,10 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   // reset VideoStartWindowed as it's a temp setting
   CMediaSettings::GetInstance().SetMediaStartWindowed(false);
 
+#ifndef __XBOX_360__
   // We have to stop parsing a cdg before mplayer is deallocated. WHY???
   GetComponent<CApplicationXbox>()->StopKaraoke();
+#endif
 
   {
     // for playing a new item, previous playing item's callback may already
@@ -1947,9 +2010,11 @@ void CApplication::PlaybackCleanup()
     if (gui)
       CServiceBroker::GetGUI()->GetAudioManager().Enable(true);
 
+#ifndef __XBOX_360__
     GetComponent<CApplicationXbox>()->StartLEDControl(false);
     GetComponent<CApplicationXbox>()->DimLCDOnPlayback(false);
     GetComponent<CApplicationXbox>()->StopKaraoke();
+#endif
 
     appPlayer->OpenNext(m_ServiceManager->GetPlayerCoreFactory());
   }
@@ -2022,7 +2087,9 @@ void CApplication::StopPlaying()
     const boost::shared_ptr<CApplicationPlayer> appPlayer = GetComponent<CApplicationPlayer>();
     if (appPlayer->IsPlaying())
     {
+#ifndef __XBOX_360__
       GetComponent<CApplicationXbox>()->StopKaraoke();
+#endif
 
       appPlayer->ClosePlayer();
 
@@ -2135,12 +2202,17 @@ bool CApplication::OnMessage(CGUIMessage& message)
       CServiceBroker::GetGUI()->GetInfoManager().SetCurrentItem(*m_itemCurrentFile);
       g_partyModeManager.OnSongChange(true);
 
+#ifdef __XBOX_360__
+      GetComponent<CApplicationXbox360>()->CheckNetworkHDSpinDown(true);
+
+#else
       GetComponent<CApplicationXbox>()->CheckNetworkHDSpinDown(true);
       GetComponent<CApplicationXbox>()->StartLEDControl(true);
       GetComponent<CApplicationXbox>()->DimLCDOnPlayback(true);
 
       // Start our Karaoke parser
       GetComponent<CApplicationXbox>()->StartKaraoke(m_itemCurrentFile);
+#endif
 
 #ifdef HAS_PYTHON
       // informs python script currently running playback has started
@@ -2499,12 +2571,14 @@ void CApplication::Process()
   CServiceBroker::GetAppMessenger()->ProcessMessages();
   if (m_bStop) return; //we're done, everything has been unloaded
 
+#ifndef __XBOX_360__
   // check for memory unit changes
   if (g_memoryUnitManager.Update())
   {
     CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_REMOVED_MEDIA);
     CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);
   }
+#endif
 
   CServiceBroker::GetGUI()->GetAudioManager().FreeUnused();
 
@@ -2512,8 +2586,10 @@ void CApplication::Process()
   // https://github.com/xbmc/xbmc/pull/24262
   GetComponent<CApplicationPlayer>()->DoAudioWork();
 
+#ifndef __XBOX_360__
   // process karaoke
   GetComponent<CApplicationXbox>()->ProcessKaraoke();
+#endif
 
   // do any processing that isn't needed on each run
   if( m_slowTimer.GetElapsedMilliseconds() > 500 )

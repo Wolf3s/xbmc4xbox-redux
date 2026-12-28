@@ -21,7 +21,11 @@
 
 class CJob;
 class CURL;
-class CTexture;
+#ifdef __XBOX_360__
+class CTextureD3D9;
+#else
+class CTextureD3D8;
+#endif
 
 /*!
  \ingroup textures
@@ -91,9 +95,15 @@ public:
    \return cached url of this image
    \sa CTextureCacheJob::CacheTexture
    */
+#ifdef __XBOX_360__
   std::string CacheImage(const std::string& image,
-                         boost::movelib::unique_ptr<CTexture>* texture = nullptr,
+                         boost::movelib::unique_ptr<CTextureD3D9>* texture = nullptr,
                          CTextureDetails* details = nullptr);
+#else
+  std::string CacheImage(const std::string& image,
+                         boost::movelib::unique_ptr<CTextureD3D8>* texture = nullptr,
+                         CTextureDetails* details = nullptr);
+#endif
 
   /*! \brief Cache an image to image cache if not already cached, returning the image details.
    \param image url of the image to cache.

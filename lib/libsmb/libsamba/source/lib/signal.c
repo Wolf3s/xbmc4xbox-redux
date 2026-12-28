@@ -77,6 +77,9 @@ void BlockSignals(BOOL block,int signum)
 	} else {
 		sigsetmask(siggetmask() & ~sigmask(signum));
 	}
+#elif defined(_XBOX)
+	OutputDebugString("No signal blocking available on Xbox/Xbox 360 \n");
+	#pragma message ("No signal blocking available on Xbox/Xbox 360")	
 #else
 	/* yikes! This platform can't block signals? */
 	static int done;

@@ -1024,7 +1024,7 @@ std::string CUtil::GetFatXQualifiedPath(const std::string& strPath)
     sep="/";
   }
 
-  if(strFileNameAndPath.substr(std::max(0, (int)strFileNameAndPath.size() - 1)) == sep)
+  if(strFileNameAndPath.substr(MAX(0, (int)strFileNameAndPath.size() - 1)) == sep)
   {
     strBasePath = strFileNameAndPath;
     strFileName = "";

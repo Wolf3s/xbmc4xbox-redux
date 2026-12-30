@@ -279,8 +279,8 @@ int DllLoader::Parse()
         // dll is loaded now, this means we also know the base address of it and its size
         for (int i = 0; i < NumOfSections; ++i)
         {
-          iMinAddr = std::min(iMinAddr, (uintptr_t)SectionHeader[i].VirtualAddress);
-          iMaxAddr = std::max(iMaxAddr, (uintptr_t)(SectionHeader[i].VirtualAddress+SectionHeader[i].VirtualSize));
+          iMinAddr = MIN(iMinAddr, (uintptr_t)SectionHeader[i].VirtualAddress);
+          iMaxAddr = MAX(iMaxAddr, (uintptr_t)(SectionHeader[i].VirtualAddress+SectionHeader[i].VirtualSize));
         }
         if(iMaxAddr > iMinAddr)
         {

@@ -24,6 +24,11 @@
 #include <xtl.h>
 #include <xvoice.h>
 #include <xonline.h>
+#undef min
+#undef max
+
+#define MAX(a,b) (a)<(b)?(b):(a)
+#define MIN(a,b) (a)>(b)?(b):(a)
 
 #define XBMC_MAX_PATH 1024 // normal max path is 260, but smb shares and the like can be longer
 

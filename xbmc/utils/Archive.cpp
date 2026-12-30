@@ -411,7 +411,7 @@ CArchive &CArchive::streamout_bufferwrap(const uint8_t *ptr, size_t size)
 {
   do
   {
-    std::size_t chunkSize = std::min(size, m_BufferRemain);
+    std::size_t chunkSize = MIN(size, m_BufferRemain);
     m_BufferPos = std::copy(ptr, ptr + chunkSize, m_BufferPos);
     ptr += chunkSize;
     size -= chunkSize;
@@ -454,7 +454,7 @@ CArchive &CArchive::streamin_bufferwrap(uint8_t *ptr, size_t size)
         return *this;
       }
     }
-    std::size_t chunkSize = std::min(size, m_BufferRemain);
+    std::size_t chunkSize = MIN(size, m_BufferRemain);
     ptr = std::copy(m_BufferPos, m_BufferPos + chunkSize, ptr);
     m_BufferPos += chunkSize;
     m_BufferRemain -= chunkSize;

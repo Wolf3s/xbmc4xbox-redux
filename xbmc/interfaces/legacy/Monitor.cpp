@@ -47,7 +47,7 @@ namespace XBMCAddon
       {
         {
           DelayedCallGuard dg(languageHook);
-          unsigned int waitTime = std::min(endTime.MillisLeft(), 100U);
+          unsigned int waitTime = MIN(endTime.MillisLeft(), 100U);
           if (abortEvent.WaitMSec(waitTime))
             return true;
         }

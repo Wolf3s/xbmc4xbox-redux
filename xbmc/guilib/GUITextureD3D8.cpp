@@ -16,7 +16,7 @@
 CGUITexture* CGUITextureD3D8::CreateTexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
 {
-  return new CGUITextureD3D(posX, posY, width, height, texture);
+  return new CGUITextureD3D8(posX, posY, width, height, texture);
 }
 
 CGUITextureD3D8::CGUITextureD3D8(
@@ -25,14 +25,14 @@ CGUITextureD3D8::CGUITextureD3D8(
 {
 }
 
-CGUITextureD3D8::CGUITextureD3D8(const CGUITextureD3D& texture)
+CGUITextureD3D8::CGUITextureD3D8(const CGUITextureD3D8& texture)
   : CGUITexture(texture)
 {
 }
 
 CGUITextureD3D8* CGUITextureD3D8::Clone() const
 {
-  return new CGUITextureD3D(*this);
+  return new CGUITextureD3D8(*this);
 }
 
 void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)

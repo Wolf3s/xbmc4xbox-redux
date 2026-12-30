@@ -1846,7 +1846,7 @@ std::string CSysInfo::GetHddSpaceInfo(int& percent, int drive, bool shortText)
 
 std::string CSysInfo::GetUserAgent()
 {
-  return "XBMC/OGXbox";
+  return "Xodi/OGXbox";
 }
 
 CJob *CSysInfo::GetJob() const

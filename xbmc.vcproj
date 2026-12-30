@@ -6563,10 +6563,10 @@ bundler xbelogo\saveimage.rdf -o xbelogo\saveimage.xbx
 					RelativePath=".\xbmc\guilib\GUITexture.h">
 				</File>
 				<File
-					RelativePath=".\xbmc\guilib\GUITextureD3D.cpp">
+					RelativePath=".\xbmc\guilib\GUITextureD3D8.cpp">
 				</File>
 				<File
-					RelativePath=".\xbmc\guilib\GUITextureD3D.h">
+					RelativePath=".\xbmc\guilib\GUITextureD3D8.h">
 				</File>
 				<File
 					RelativePath=".\xbmc\guilib\GUIToggleButtonControl.cpp">

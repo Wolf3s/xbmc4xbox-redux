@@ -38,7 +38,7 @@
 #include "network/httprequesthandler/python/HTTPPythonWsgiInvoker.h"
 #endif
 
-#ifdef _XBOX
+#ifdef TARGET_XBOX
 #include "libPython/XBPythonDll.h"
 #endif
 
@@ -53,7 +53,7 @@ XBPython::XBPython()
   : m_mainThreadState(NULL), m_iDllScriptCounter(0)
 {
   CServiceBroker::GetAnnouncementManager()->AddAnnouncer(this);
-#ifdef _XBOX
+#ifdef TARGET_XBOX
   m_endtime = 0;
   m_pDll = NULL;
 #endif
@@ -65,7 +65,7 @@ XBPython::~XBPython()
   CServiceBroker::GetAnnouncementManager()->RemoveAnnouncer(this);
 
 #if PY_VERSION_HEX >= 0x03070000
-  if (Py_IsInitialized())
+  if (m_bInitialized && Py_IsInitialized())
   {
     // Switch to the main interpreter thread before finalizing
     PyThreadState_Swap(PyInterpreterState_ThreadHead(PyInterpreterState_Main()));
@@ -439,7 +439,7 @@ void XBPython::OnNotification(const std::string& sender,
   }
 }
 
-#ifdef _XBOX
+#ifdef TARGET_XBOX
 bool FileExist(const char* strFile)
 {
   if (!strFile)
@@ -476,6 +476,12 @@ void XBPython::Finalize()
 
     python_clear_dll();
     m_pDll = NULL;
+
+    // Inform caller that Python has been unloaded
+    boost::shared_ptr<CEvent> unloaded = m_unloadEvent.lock();
+    if (unloaded)
+      unloaded->Set();
+    m_unloadEvent.reset();
   }
 }
 #endif
@@ -519,9 +525,10 @@ void XBPython::Process()
     //delete scripts which are done
     tmpvec.clear();
 
-#ifdef _XBOX
+#ifdef TARGET_XBOX
     CSingleLock l2(m_critSection);
-    if(m_iDllScriptCounter == 0 && (XbmcThreads::SystemClockMillis() - m_endtime) > 10000 )
+    if (m_iDllScriptCounter == 0 &&
+        (!m_unloadEvent.expired() || XbmcThreads::SystemClockMillis() - m_endtime > 10000))
     {
       Finalize();
     }
@@ -540,7 +547,7 @@ bool XBPython::OnScriptInitialized(ILanguageInvoker* invoker)
   m_iDllScriptCounter++;
   if (!m_bInitialized)
   {
-#ifdef _XBOX
+#ifdef TARGET_XBOX
     if (!FileExist("special://xbmc/system/python/python315.zlib") ||
       !FileExist("special://xbmc/system/python/DLLs/_bz2.pyd") ||
       !FileExist("special://xbmc/system/python/DLLs/_decimal.pyd") ||
@@ -722,7 +729,7 @@ void XBPython::OnScriptFinalized(ILanguageInvoker* invoker)
     m_iDllScriptCounter--;
   else
     CLog::Log(LOGERROR, "Python script counter attempted to become negative");
-#ifdef _XBOX
+#ifdef TARGET_XBOX
   m_endtime = XbmcThreads::SystemClockMillis();
 #endif
 }

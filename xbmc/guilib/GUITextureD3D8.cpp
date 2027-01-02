@@ -10,7 +10,7 @@
 #include "GUITextureD3D8.h"
 
 #include "ServiceBroker.h"
-#include "Texture.h"
+#include "TextureDX8.h"
 #include "windowing/GraphicContext.h"
 
 CGUITexture* CGUITextureD3D8::CreateTexture(
@@ -37,8 +37,9 @@ CGUITextureD3D8* CGUITextureD3D8::Clone() const
 
 void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)
 {
-  const boost::shared_ptr<CTexture>& texture = m_texture.m_textures[m_currentFrame];
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  CDX8Texture* texture = static_cast<CDX8Texture*>(m_texture.m_textures[m_currentFrame].get());
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   // Set state to render the image
 #ifdef HAS_XBOX_D3D
@@ -48,13 +49,13 @@ void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)
       p3DDevice->SetPalette( 0, texture->GetPaletteObject());
     else
     { // for image formats which are made of multiple textures (ex. GIFs), palette is stored in first texture
-      p3DDevice->SetPalette( 0, m_texture.m_textures[0]->GetPaletteObject());
+      p3DDevice->SetPalette( 0, static_cast<CDX8Texture*>(m_texture.m_textures[0].get())->GetPaletteObject());
     }
   }
   if (m_diffuse.size())
-    p3DDevice->SetPalette( 1, m_diffuse.m_textures[0]->GetPaletteObject());
+    p3DDevice->SetPalette( 1, static_cast<CDX8Texture*>(m_diffuse.m_textures[0].get())->GetPaletteObject());
 #endif
-  p3DDevice->SetTexture( 0, texture->GetTextureObject() );
+  texture->BindToUnit(0);
   p3DDevice->SetTextureStageState( 0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR );
   p3DDevice->SetTextureStageState( 0, D3DTSS_MINFILTER, D3DTEXF_LINEAR );
   p3DDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
@@ -67,7 +68,7 @@ void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)
   p3DDevice->SetTextureStageState( 0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP );
   if (m_diffuse.size())
   {
-    p3DDevice->SetTexture( 1, m_diffuse.m_textures[0]->GetTextureObject() );
+    m_diffuse.m_textures[0]->BindToUnit(1);
     p3DDevice->SetTextureStageState( 1, D3DTSS_MAGFILTER, D3DTEXF_LINEAR );
     p3DDevice->SetTextureStageState( 1, D3DTSS_MINFILTER, D3DTEXF_LINEAR );
     p3DDevice->SetTextureStageState( 1, D3DTSS_COLORARG1, D3DTA_TEXTURE );
@@ -101,7 +102,8 @@ void CGUITextureD3D8::Begin(UTILS::COLOR::Color color)
 
 void CGUITextureD3D8::End()
 {
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 #ifdef HAS_XBOX_D3D
   if (CServiceBroker::GetWinSystem()->GetGfxContext().RectIsAngled(m_vertex.x1, m_vertex.y1, m_vertex.x2, m_vertex.y2))
   {
@@ -202,7 +204,9 @@ void CGUITextureD3D8::Draw(float *x, float *y, float *z, const CRect &texture, c
   }
   verts[3].color = m_col;
 
-  CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice()->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, verts, sizeof(CUSTOMVERTEX));
+  LPDIRECT3DDEVICE8 device =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
+  device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, verts, sizeof(CUSTOMVERTEX));
 }
 
 void CGUITextureD3D8::DrawQuad(const CRect& rect,
@@ -217,12 +221,13 @@ void CGUITextureD3D8::DrawQuad(const CRect& rect,
       FLOAT tu2, tv2;
   };
 
-  LPDIRECT3DDEVICE8 p3DDevice = CServiceBroker::GetWinSystem()->GetGfxContext().Get3DDevice();
+  LPDIRECT3DDEVICE8 p3DDevice =
+      static_cast<LPDIRECT3DDEVICE8>(CServiceBroker::GetWinSystem()->GetHWContext());
 
   if (texture)
   {
     // Set state to render the image
-    p3DDevice->SetTexture( 0, texture->GetTextureObject() );
+    texture->BindToUnit(0);
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
     p3DDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );

@@ -12,7 +12,7 @@
 #include "utils/ColorUtils.h"
 #include "utils/Geometry.h"
 
-#include <memory>
+#include <boost/move/unique_ptr.hpp>
 #include <stdint.h>
 #include <string>
 #include <vector>
@@ -21,6 +21,8 @@
 #include FT_FREETYPE_H
 
 class CGraphicContext;
+class CTexture;
+class CRenderSystemBase;
 
 struct FT_FaceRec_;
 struct FT_LibraryRec_;
@@ -43,10 +45,17 @@ typedef std::vector<character_t> vecText;
  */
 class CGUIFontTTF
 {
+#ifdef TARGET_XBOX
+  // Higher glyph indices use the binary search in GetCharacter().
+  static const int MAX_GLYPH_IDX = 1280;
+  static const int GLYPH_BLOCK_SIZE = 256;
+  static const int GLYPH_BLOCK_COUNT = (MAX_GLYPH_IDX + GLYPH_BLOCK_SIZE - 1) / GLYPH_BLOCK_SIZE;
+#else
   // use lookup table for the first 4096 glyphs (almost any letter or symbol) to
   // speed up GUI rendering and decrease CPU usage and less memory reallocations
   static const int MAX_GLYPH_IDX = 4096;
   static const size_t LOOKUPTABLE_SIZE = MAX_GLYPH_IDX * FONT_STYLES_COUNT;
+#endif
 
   friend class CGUIFont;
 
@@ -116,17 +125,19 @@ protected:
                        bool roundX);
   void ClearCharacterCache();
 
+  virtual boost::movelib::unique_ptr<CTexture> ReallocTexture(unsigned int& newHeight) = 0;
   virtual bool CopyCharToTexture(FT_BitmapGlyph bitGlyph,
                                  unsigned int x1,
                                  unsigned int y1,
                                  unsigned int x2,
-                                 unsigned int y2);
+                                 unsigned int y2) = 0;
 
   // modifying glyphs
   void SetGlyphStrength(FT_GlyphSlot slot, int glyphStrength);
   static void ObliqueGlyph(FT_GlyphSlot slot);
 
-  LPDIRECT3DTEXTURE8 m_texture; // texture that holds our rendered characters (8bit alpha only)
+  boost::movelib::unique_ptr<CTexture>
+      m_texture; // texture that holds our rendered characters (8bit alpha only)
 
   unsigned int m_textureWidth; // width of our texture
   unsigned int m_textureHeight; // height of our texture
@@ -141,8 +152,13 @@ protected:
 
   std::vector<Character> m_char; // our characters
 
+#ifdef TARGET_XBOX
+  typedef boost::movelib::unique_ptr<Character*[]> GlyphBlock;
+  GlyphBlock m_charquick[FONT_STYLES_COUNT][GLYPH_BLOCK_COUNT];
+#else
   // room for the first MAX_GLYPH_IDX glyphs in 7 styles
   Character* m_charquick[LOOKUPTABLE_SIZE];
+#endif
 
   bool m_ellipseCached;
   float m_ellipsesWidth; // this is used every character (width of '.')
@@ -165,13 +181,21 @@ protected:
 
   const std::string m_fontIdent;
 
-  int m_numCharactersRendered;
+  CRenderSystemBase* m_renderSystem;
 
 private:
+#ifdef TARGET_XBOX
+  void ClearGlyphLookup();
+#endif
   float GetTabSpaceLength();
 
-  virtual bool FirstBegin();
-  virtual void LastEnd();
+  virtual bool FirstBegin() = 0;
+  virtual void Draw(const float* x,
+                    const float* y,
+                    const float* z,
+                    const CRect& texture,
+                    UTILS::COLOR::Color color) = 0;
+  virtual void LastEnd() = 0;
   CGUIFontTTF(const CGUIFontTTF&);
   CGUIFontTTF& operator=(const CGUIFontTTF&);
   int m_referenceCount;

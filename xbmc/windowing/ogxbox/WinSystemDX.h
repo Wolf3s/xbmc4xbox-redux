@@ -8,22 +8,22 @@
 
 #pragma once
 
-#include "rendering/xbox/RenderSystemXbox.h"
+#include "rendering/ogxbox/RenderSystemDX.h"
 #include "windowing/WinSystem.h"
 
-class CWinSystemXbox : public CWinSystemBase, public CRenderSystemXbox
+class CWinSystemDX : public CWinSystemBase, public CRenderSystemDX
 {
 public:
-  CWinSystemXbox() {};
-  virtual ~CWinSystemXbox() {};
-
-  static boost::movelib::unique_ptr<CWinSystemBase> CreateWinSystem();
+  CWinSystemDX() {};
+  virtual ~CWinSystemDX() {};
 
   // Implementation of CWinSystemBase
   virtual CRenderSystemBase *GetRenderSystem() { return this; }
   virtual bool CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res);
+  virtual bool SetFullScreen(RESOLUTION res, bool forceClear, bool& reset);
+  virtual void* GetHWContext() { return m_pd3dDevice; }
 
 protected:
-  // Implementation of CRenderSystemXbox
+  // Implementation of CRenderSystemDX
   virtual void PresentRenderImpl(bool rendered);
 };
